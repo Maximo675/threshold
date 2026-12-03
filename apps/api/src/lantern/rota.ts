@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { instrucaoDeIdioma } from '../i18n/idioma.js';
 import { rateLimit } from 'express-rate-limit';
 import { z } from 'zod';
 import { neutralizarEtiqueta, type Metricas } from '../fortaleza/metricas.js';
@@ -104,7 +105,7 @@ export function criarRotaLantern(dep: Dependencias): Router {
         return r.texto;
       };
 
-      const sistema = proteger(promptDoAgente(agente, dep.regrasAbnt, dep.contexto?.()));
+      const sistema = proteger(promptDoAgente(agente, dep.regrasAbnt, dep.contexto?.()) + instrucaoDeIdioma(res.locals.idioma));
       const mensagensIA = mensagens.map((m) =>
         m.papel === 'aluno'
           ? { papel: 'user' as const, texto: `<mensagem_do_aluno>\n${proteger(neutralizarEtiqueta(m.texto, 'mensagem_do_aluno', dep.metricas))}\n</mensagem_do_aluno>` }

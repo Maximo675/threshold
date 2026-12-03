@@ -1,3 +1,5 @@
+import { idiomaAtual, type Idioma } from '../i18n/idioma';
+
 /**
  * Prazos do TCC e a regra de quando a Hotline "liga".
  * Funções puras (recebem `hoje`), para testar sem depender do relógio.
@@ -42,17 +44,24 @@ export function urgencia(dias: number): Urgencia {
   return 'tranquilo';
 }
 
-/** "faltam 11 dias", "falta 1 dia", "é hoje", "venceu há 2 dias". */
-export function textoDias(dias: number): string {
+/** "faltam 11 dias", "falta 1 dia", "é hoje", "venceu há 2 dias" (ou o mesmo em inglês). */
+export function textoDias(dias: number, idioma: Idioma = idiomaAtual()): string {
+  if (idioma === 'en') {
+    if (dias === 0) return 'due today';
+    if (dias === 1) return '1 day left';
+    if (dias > 1) return `${dias} days left`;
+    return dias === -1 ? 'overdue since yesterday' : `overdue by ${-dias} days`;
+  }
   if (dias === 0) return 'é hoje';
   if (dias === 1) return 'falta 1 dia';
   if (dias > 1) return `faltam ${dias} dias`;
   return dias === -1 ? 'venceu ontem' : `venceu há ${-dias} dias`;
 }
 
-/** "30/10" ou "30/10/2026". */
-export function dataCurta(iso: string, comAno = false): string {
+/** "30/10" ou "30/10/2026" (em inglês, mês antes do dia: "10/30/2026"). */
+export function dataCurta(iso: string, comAno = false, idioma: Idioma = idiomaAtual()): string {
   const [a, m, d] = iso.split('-');
+  if (idioma === 'en') return comAno ? `${m}/${d}/${a}` : `${m}/${d}`;
   return comAno ? `${d}/${m}/${a}` : `${d}/${m}`;
 }
 

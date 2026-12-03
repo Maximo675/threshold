@@ -9,6 +9,7 @@ import { Desclassificar } from '../components/Desclassificar';
 import { EstadoDaTela } from '../components/EstadoDaTela';
 import { useRecurso } from '../hooks/useRecurso';
 import { EmConstrucao } from './EmConstrucao';
+import { useIdioma } from '../i18n/idioma';
 
 const PERGUNTA_AO_BOARD = 'Que orientador combina com o meu tema?';
 
@@ -25,6 +26,7 @@ export function Orientadores() {
   const [aviso, setAviso] = useState<string | null>(null);
   const titulo = useRef<HTMLHeadingElement>(null);
   const idAnterior = useRef(id);
+  const { t } = useIdioma();
 
   // Ao trocar de ficha pelos links ao lado, o foco vai para o nome do novo professor
   // (no celular, isso também leva a tela de volta para o topo da ficha).
@@ -77,40 +79,40 @@ export function Orientadores() {
             <article className="card ficha" aria-labelledby="titulo-ficha">
               <div className="ficha__topo">
                 <div className="stack" style={{ gap: 8 }}>
-                  <p className="label">Ficha do orientador · arq. {orientador.protocolo}</p>
+                  <p className="label">{t('Ficha do orientador · arq. {protocolo}', { protocolo: orientador.protocolo })}</p>
                   <h1 id="titulo-ficha" className="display display--l" ref={titulo} tabIndex={-1}>
                     <Desclassificar atraso={150}>{orientador.nome}</Desclassificar>
                   </h1>
                   <p className="muted" style={{ margin: 0 }}>
-                    {orientador.curso} · perfil preenchido pelo próprio professor
+                    {orientador.curso} · {t('perfil preenchido pelo próprio professor')}
                   </p>
                 </div>
                 <Carimbo tom="andamento" atraso={700}>
-                  {`Afinidade ${orientador.afinidade}`}
+                  {orientador.afinidade === 'alta' ? 'Afinidade alta' : 'Afinidade média'}
                 </Carimbo>
               </div>
 
               <section className="ficha__secao" aria-labelledby="titulo-areas">
                 <h2 id="titulo-areas" className="label">
-                  Áreas de pesquisa
+                  {t('Áreas de pesquisa')}
                 </h2>
                 <ul className="chips">
                   {orientador.areas.map((area) => (
                     <li key={area}>
                       <Chip variante={area === orientador.areaEmDestaque ? 'destaque' : 'contorno'}>{area}</Chip>
-                      {area === orientador.areaEmDestaque && <span className="visually-hidden"> (combina com o seu tema)</span>}
+                      {area === orientador.areaEmDestaque && <span className="visually-hidden"> {t('(combina com o seu tema)')}</span>}
                     </li>
                   ))}
                 </ul>
                 <p className="soft" style={{ fontSize: 14 }}>
-                  Em destaque: a área que combina com o tema do seu dossiê.
+                  {t('Em destaque: a área que combina com o tema do seu dossiê.')}
                 </p>
               </section>
 
               <div className="ficha__grade">
                 <section className="ficha__secao" aria-labelledby="titulo-estilo">
                   <h2 id="titulo-estilo" className="label">
-                    Estilo de orientação
+                    {t('Estilo de orientação')}
                   </h2>
                   {orientador.estilo.map((linha) => (
                     <p key={linha}>{linha}</p>
@@ -118,7 +120,7 @@ export function Orientadores() {
                 </section>
                 <section className="ficha__secao" aria-labelledby="titulo-vagas">
                   <h2 id="titulo-vagas" className="label">
-                    Vagas neste semestre
+                    {t('Vagas neste semestre')}
                   </h2>
                   <div className="vagas" aria-hidden="true">
                     {Array.from({ length: total }, (_, i) => (
@@ -126,10 +128,7 @@ export function Orientadores() {
                     ))}
                   </div>
                   <p>
-                    <strong>
-                      {abertas} {abertas === 1 ? 'vaga aberta' : 'vagas abertas'}
-                    </strong>{' '}
-                    de {total}
+                    <strong>{t(abertas === 1 ? '{n} vaga aberta' : '{n} vagas abertas', { n: abertas })}</strong> {t('de {total}', { total })}
                   </p>
                 </section>
               </div>
@@ -138,7 +137,7 @@ export function Orientadores() {
 
               <section className="ficha__secao" aria-labelledby="titulo-destaques">
                 <h2 id="titulo-destaques" className="label">
-                  O que ex-orientandos destacam
+                  {t('O que ex-orientandos destacam')}
                 </h2>
                 <ul className="chips">
                   {orientador.destaques.map((d) => (
@@ -151,11 +150,11 @@ export function Orientadores() {
 
               <section className="ficha__secao" aria-labelledby="titulo-bom-saber">
                 <h2 id="titulo-bom-saber" className="label">
-                  Bom saber antes
+                  {t('Bom saber antes')}
                 </h2>
                 <p>{orientador.bomSaber}</p>
                 <p className="muted" style={{ fontSize: 14 }}>
-                  Resumo anônimo e moderado, exibido só depois de 5 avaliações. Nenhuma avaliação individual aparece.
+                  {t('Resumo anônimo e moderado, exibido só depois de 5 avaliações. Nenhuma avaliação individual aparece.')}
                 </p>
               </section>
 
@@ -166,18 +165,18 @@ export function Orientadores() {
                   </Carimbo>
                 ) : pedidoAqui ? (
                   <Botao variante="secundario" disabled={ocupado} onClick={() => void agir(cancelarPedido)}>
-                    Cancelar o pedido
+                    {t('Cancelar o pedido')}
                   </Botao>
                 ) : (
                   <Botao
                     disabled={ocupado || !!dossie.orientador || !!pedidoPendente || abertas === 0}
                     onClick={() => void agir(() => pedirOrientacao(orientador.id))}
                   >
-                    Solicitar orientação
+                    {t('Solicitar orientação')}
                   </Botao>
                 )}
                 <Botao para="/dossie" variante="secundario">
-                  Voltar ao dossiê
+                  {t('Voltar ao dossiê')}
                 </Botao>
               </div>
               {/* Região sempre presente: leitores de tela anunciam o texto quando ele aparece, e o foco fica no botão */}
@@ -188,37 +187,37 @@ export function Orientadores() {
                     <Carimbo tom="andamento" atraso={0}>
                       Pedido enviado
                     </Carimbo>{' '}
-                    {orientador.nome} recebeu o seu pedido. A resposta aparece no seu dossiê.{' '}
-                    <Link to={`/painel/${orientador.id}`}>Ver como orientador (demo)</Link>
+                    {t('{orientador} recebeu o seu pedido. A resposta aparece no seu dossiê.', { orientador: orientador.nome })}{' '}
+                    <Link to={`/painel/${orientador.id}`}>{t('Ver como orientador (demo)')}</Link>
                   </span>
                 )}
                 {!aviso && !pedidoAqui && pedidoPendente && (
-                  <span className="muted">Você já tem um pedido aguardando resposta de {pedidoPendente.orientadorNome}.</span>
+                  <span className="muted">{t('Você já tem um pedido aguardando resposta de {orientador}.', { orientador: pedidoPendente.orientadorNome })}</span>
                 )}
                 {!aviso && !ehMeuOrientador && dossie.orientador && (
-                  <span className="muted">Você já é orientanda de {dossie.orientador.nome}.</span>
+                  <span className="muted">{t('Você já é orientanda de {orientador}.', { orientador: dossie.orientador.nome })}</span>
                 )}
-                {!aviso && abertas === 0 && !ehMeuOrientador && <span className="muted">Sem vagas abertas neste semestre.</span>}
+                {!aviso && abertas === 0 && !ehMeuOrientador && <span className="muted">{t('Sem vagas abertas neste semestre.')}</span>}
               </output>
             </article>
           </main>
 
-          <aside className="col-lg-4 coluna-lateral" aria-label="Afinidade e outras fichas">
+          <aside className="col-lg-4 coluna-lateral" aria-label={t('Afinidade e outras fichas')}>
             <section className="card card--lantern lantern-brilho" aria-labelledby="titulo-por-que">
               <h2 id="titulo-por-que" className="label label--lantern">
-                Lantern · por que ele aparece
+                {t('Lantern · por que ele aparece')}
               </h2>
               <p className="soft" style={{ margin: 0 }}>
                 {orientador.porQue}
               </p>
-              <Link to={`/lantern?pergunta=${encodeURIComponent(PERGUNTA_AO_BOARD)}`} className="accent">
-                Perguntar ao Board, o conselheiro de orientação →
+              <Link to={`/lantern?pergunta=${encodeURIComponent(t(PERGUNTA_AO_BOARD))}`} className="accent">
+                {t('Perguntar ao Board, o conselheiro de orientação →')}
               </Link>
             </section>
 
             <section className="stack" aria-labelledby="titulo-outras">
               <h2 id="titulo-outras" className="label">
-                Outras fichas compatíveis
+                {t('Outras fichas compatíveis')}
               </h2>
               {/* Lista do Bootstrap (list-group): cada ficha é um link que ocupa a linha inteira */}
               <div className="list-group">
@@ -226,19 +225,19 @@ export function Orientadores() {
                   <Link key={o.id} to={`/orientadores/${o.id}`} className="list-group-item list-group-item-action outra-ficha">
                     <span className="outra-ficha__nome">{o.nome}</span>
                     <span className="outra-ficha__detalhe">
-                      {o.areas[0]} · {o.vagas.abertas} {o.vagas.abertas === 1 ? 'vaga aberta' : 'vagas abertas'}
+                      {o.areas[0]} · {t(o.vagas.abertas === 1 ? '{n} vaga aberta' : '{n} vagas abertas', { n: o.vagas.abertas })}
                     </span>
                   </Link>
                 ))}
               </div>
               <p className="muted" style={{ margin: 0, fontSize: 14 }}>
-                Não existe ranking de professores. As fichas aparecem pela afinidade com o seu tema.
+                {t('Não existe ranking de professores. As fichas aparecem pela afinidade com o seu tema.')}
               </p>
             </section>
           </aside>
         </div>
 
-        <footer className="rodape">PROTÓTIPO · DADOS FICTÍCIOS · PROFESSORES INVENTADOS</footer>
+        <footer className="rodape">{t('PROTÓTIPO · DADOS FICTÍCIOS · PROFESSORES INVENTADOS')}</footer>
       </div>
     </div>
   );

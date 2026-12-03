@@ -6,6 +6,7 @@ import { Cabecalho } from '../components/Cabecalho';
 import { Carimbo } from '../components/Carimbo';
 import { Desclassificar } from '../components/Desclassificar';
 import { TextoFormatado } from '../components/TextoFormatado';
+import { useIdioma } from '../i18n/idioma';
 import { copiarComDestaque, ordenarReferencias, semDestaque, separarReferencias } from '../util/copiar';
 
 const MAXIMO = 12;
@@ -38,6 +39,7 @@ export function Referencias() {
   const [erro, setErro] = useState<string | null>(null);
   const [copiado, setCopiado] = useState('');
   const tituloResultado = useRef<HTMLHeadingElement>(null);
+  const { t } = useIdioma();
 
   const [tipoBusca, setTipoBusca] = useState<'doi' | 'isbn'>('doi');
   const [codigo, setCodigo] = useState('');
@@ -88,7 +90,7 @@ export function Referencias() {
   }
 
   async function copiar(paragrafos: string[], confirmacao: string) {
-    setCopiado((await copiarComDestaque(paragrafos)) ? confirmacao : 'Não deu para copiar automaticamente. Selecione o texto e copie.');
+    setCopiado((await copiarComDestaque(paragrafos)) ? confirmacao : t('Não deu para copiar automaticamente. Selecione o texto e copie.'));
   }
 
   const corrigidas = revisao?.itens.filter((i) => i.situacao !== 'sem-resposta').map((i) => i.corrigida) ?? [];
@@ -99,13 +101,12 @@ export function Referencias() {
         <Cabecalho />
 
         <section className="stack" aria-labelledby="titulo-referencias">
-          <p className="label label--lantern">Archivist · sala de referências</p>
+          <p className="label label--lantern">{t('Archivist · sala de referências')}</p>
           <h1 id="titulo-referencias" className="display display--l">
-            <Desclassificar atraso={150}>Referências sem mistério</Desclassificar>
+            <Desclassificar atraso={150}>{t('Referências sem mistério')}</Desclassificar>
           </h1>
           <p className="soft" style={{ margin: 0, maxWidth: 760 }}>
-            Cole a sua lista e o Archivist carimba cada referência: aprovada ou para corrigir, com a regra da NBR 6023 e
-            como fica. Não tem a referência pronta? Monte pelo DOI do artigo ou pelo ISBN do livro.
+            {t('Cole a sua lista e o Archivist carimba cada referência: aprovada ou para corrigir, com a regra da NBR 6023 e como fica. Não tem a referência pronta? Monte pelo DOI do artigo ou pelo ISBN do livro.')}
           </p>
         </section>
 
@@ -113,10 +114,10 @@ export function Referencias() {
           <main className="col-lg-8 coluna-principal">
             <form onSubmit={aoRevisar} className="formulario-conversa" aria-labelledby="titulo-lista">
               <h2 id="titulo-lista" className="label">
-                Sua lista de referências
+                {t('Sua lista de referências')}
               </h2>
               <label htmlFor="lista" className="visually-hidden">
-                Referências, uma por linha
+                {t('Referências, uma por linha')}
               </label>
               <textarea
                 id="lista"
@@ -124,22 +125,25 @@ export function Referencias() {
                 rows={8}
                 value={lista}
                 onChange={(e) => setLista(e.target.value)}
-                placeholder="Uma referência por linha (ou separadas por uma linha em branco)"
+                placeholder={t('Uma referência por linha (ou separadas por uma linha em branco)')}
                 aria-describedby="dica-lista"
               />
               <span id="dica-lista" className={demais ? 'accent' : 'muted'} style={{ fontSize: 13 }}>
                 {referencias.length === 0
-                  ? `Até ${MAXIMO} referências por vez.`
+                  ? t('Até {maximo} referências por vez.', { maximo: MAXIMO })
                   : demais
-                    ? `${referencias.length} referências: o limite é ${MAXIMO} por vez. Revise em partes.`
-                    : `${referencias.length} ${referencias.length === 1 ? 'referência encontrada' : 'referências encontradas'} · até ${MAXIMO} por vez`}
+                    ? t('{n} referências: o limite é {maximo} por vez. Revise em partes.', { n: referencias.length, maximo: MAXIMO })
+                    : t(referencias.length === 1 ? '{n} referência encontrada · até {maximo} por vez' : '{n} referências encontradas · até {maximo} por vez', {
+                        n: referencias.length,
+                        maximo: MAXIMO,
+                      })}
               </span>
               <div className="linha">
                 <button type="submit" className="btn btn-lantern botao" disabled={referencias.length === 0 || demais || revisando || online === false}>
-                  {revisando ? 'O Archivist está conferindo…' : 'Revisar com o Archivist'}
+                  {revisando ? t('O Archivist está conferindo…') : t('Revisar com o Archivist')}
                 </button>
                 <Botao variante="secundario" disabled={revisando} onClick={() => setLista(EXEMPLO)}>
-                  Usar a lista de exemplo
+                  {t('Usar a lista de exemplo')}
                 </Botao>
                 {lista && (
                   <Botao
@@ -151,24 +155,24 @@ export function Referencias() {
                       setErro(null);
                     }}
                   >
-                    Limpar
+                    {t('Limpar')}
                   </Botao>
                 )}
               </div>
               {online === false && (
                 <p className="aviso" style={{ margin: 0 }}>
-                  <strong>O Archivist está offline.</strong> A revisão usa a IA: configure o provedor no <code>.env</code>. A busca
-                  por DOI e ISBN funciona mesmo assim.
+                  <strong>{t('O Archivist está offline.')}</strong> {t('A revisão usa a IA: configure o provedor no')} <code>.env</code>.{' '}
+                  {t('A busca por DOI e ISBN funciona mesmo assim.')}
                 </p>
               )}
             </form>
 
             {/* Região viva para leitores de tela acompanharem a revisão */}
-            <output className="visually-hidden">{revisando ? 'O Archivist está conferindo a lista.' : ''}</output>
+            <output className="visually-hidden">{revisando ? t('O Archivist está conferindo a lista.') : ''}</output>
             {revisando && (
               <p className="estado-da-tela__carregando" aria-hidden="true">
                 <span className="lampada-mini" />
-                Conferindo cada referência com a base da NBR 6023… Pode levar até um minuto com a lista cheia.
+                {t('Conferindo cada referência com a base da NBR 6023… Pode levar até um minuto com a lista cheia.')}
               </p>
             )}
 
@@ -181,9 +185,11 @@ export function Referencias() {
             {revisao && (
               <section className="stack" style={{ gap: 18 }} aria-labelledby="titulo-revisao">
                 <h2 id="titulo-revisao" className="label label--lantern" ref={tituloResultado} tabIndex={-1}>
-                  Resultado: {revisao.resumo.aprovadas} {revisao.resumo.aprovadas === 1 ? 'aprovada' : 'aprovadas'} ·{' '}
-                  {revisao.resumo.corrigir} para corrigir
-                  {revisao.resumo.semResposta > 0 && ` · ${revisao.resumo.semResposta} sem resposta`}
+                  {t(revisao.resumo.aprovadas === 1 ? 'Resultado: {aprovadas} aprovada · {corrigir} para corrigir' : 'Resultado: {aprovadas} aprovadas · {corrigir} para corrigir', {
+                    aprovadas: revisao.resumo.aprovadas,
+                    corrigir: revisao.resumo.corrigir,
+                  })}
+                  {revisao.resumo.semResposta > 0 && ` · ${t('{n} sem resposta', { n: revisao.resumo.semResposta })}`}
                 </h2>
                 <ol className="revisadas">
                   {revisao.itens.map((item, i) => (
@@ -197,7 +203,7 @@ export function Referencias() {
                       <p className="revisada__original">{semDestaque(item.original)}</p>
                       {item.situacao === 'sem-resposta' && (
                         <p className="muted" style={{ margin: 0 }}>
-                          O Archivist não devolveu esta referência. Revise de novo só com ela.
+                          {t('O Archivist não devolveu esta referência. Revise de novo só com ela.')}
                         </p>
                       )}
                       {item.problemas.length > 0 && (
@@ -219,17 +225,17 @@ export function Referencias() {
                       )}
                       {item.situacao === 'corrigir' && (
                         <div className="revisada__corrigida">
-                          <span className="label">Como fica</span>
+                          <span className="label">{t('Como fica')}</span>
                           <p style={{ margin: 0 }}>
                             <TextoFormatado texto={item.corrigida} />
                           </p>
                           <button
                             type="button"
                             className="alternar-som"
-                            aria-label={`Copiar a referência ${item.n} corrigida`}
-                            onClick={() => void copiar([item.corrigida], `Referência ${item.n} copiada.`)}
+                            aria-label={t('Copiar a referência {n} corrigida', { n: item.n })}
+                            onClick={() => void copiar([item.corrigida], t('Referência {n} copiada.', { n: item.n }))}
                           >
-                            Copiar
+                            {t('Copiar')}
                           </button>
                         </div>
                       )}
@@ -237,42 +243,42 @@ export function Referencias() {
                   ))}
                 </ol>
                 <div className="linha">
-                  <Botao onClick={() => void copiar(ordenarReferencias(corrigidas), 'Lista copiada em ordem alfabética, com o negrito. Cole no Word ou no Docs.')}>
-                    Copiar a lista corrigida, em ordem alfabética
+                  <Botao onClick={() => void copiar(ordenarReferencias(corrigidas), t('Lista copiada em ordem alfabética, com o negrito. Cole no Word ou no Docs.'))}>
+                    {t('Copiar a lista corrigida, em ordem alfabética')}
                   </Botao>
                 </div>
                 <p className="muted" style={{ margin: 0, fontSize: 14 }}>
-                  {revisao.protecao.substituicoes > 0 && `${revisao.protecao.substituicoes} trecho(s) com dado pessoal foram tarjados antes de ir para a IA. `}
-                  Revisão feita por IA com base em um resumo da NBR 6023:2018: confira com o seu orientador.
+                  {revisao.protecao.substituicoes > 0 && `${t('{n} trecho(s) com dado pessoal foram tarjados antes de ir para a IA.', { n: revisao.protecao.substituicoes })} `}
+                  {t('Revisão feita por IA com base em um resumo da NBR 6023:2018: confira com o seu orientador.')}
                 </p>
               </section>
             )}
             <output className="saida-acao">{copiado}</output>
           </main>
 
-          <aside className="col-lg-4 coluna-lateral" aria-label="Montar referência">
+          <aside className="col-lg-4 coluna-lateral" aria-label={t('Montar referência')}>
             <section className="card" aria-labelledby="titulo-busca">
-              <p className="label label--lantern">Sem IA · bases públicas</p>
+              <p className="label label--lantern">{t('Sem IA · bases públicas')}</p>
               <h2 id="titulo-busca" style={{ fontSize: 18 }}>
-                Montar pelo DOI ou ISBN
+                {t('Montar pelo DOI ou ISBN')}
               </h2>
               <form className="formulario-conversa" onSubmit={aoBuscar}>
                 {/* Grupo de botões do Bootstrap (btn-group + btn-check): continua sendo um par de rádios para o leitor de tela */}
                 <fieldset className="opcoes">
-                  <legend className="visually-hidden">Tipo de código</legend>
+                  <legend className="visually-hidden">{t('Tipo de código')}</legend>
                   <div className="btn-group">
                     <input type="radio" className="btn-check" id="tipo-doi" name="tipo" checked={tipoBusca === 'doi'} onChange={() => setTipoBusca('doi')} />
                     <label className="btn btn-arquivo opcoes__item" htmlFor="tipo-doi">
-                      DOI (artigo)
+                      {t('DOI (artigo)')}
                     </label>
                     <input type="radio" className="btn-check" id="tipo-isbn" name="tipo" checked={tipoBusca === 'isbn'} onChange={() => setTipoBusca('isbn')} />
                     <label className="btn btn-arquivo opcoes__item" htmlFor="tipo-isbn">
-                      ISBN (livro)
+                      {t('ISBN (livro)')}
                     </label>
                   </div>
                 </fieldset>
                 <label htmlFor="codigo" className="form-label formulario-conversa__rotulo">
-                  {tipoBusca === 'doi' ? 'DOI do artigo' : 'ISBN do livro'}
+                  {tipoBusca === 'doi' ? t('DOI do artigo') : t('ISBN do livro')}
                 </label>
                 <input
                   id="codigo"
@@ -286,12 +292,12 @@ export function Referencias() {
                 />
                 <span id="dica-codigo" className="muted" style={{ fontSize: 13 }}>
                   {tipoBusca === 'doi'
-                    ? 'Fica na primeira página do artigo ou no endereço doi.org. Fonte: Crossref.'
-                    : 'Fica perto do código de barras do livro. Fonte: BrasilAPI.'}
+                    ? t('Fica na primeira página do artigo ou no endereço doi.org. Fonte: Crossref.')
+                    : t('Fica perto do código de barras do livro. Fonte: BrasilAPI.')}
                 </span>
                 <div>
                   <button type="submit" className="btn btn-arquivo botao" disabled={!codigo.trim() || buscando}>
-                    {buscando ? 'Consultando…' : 'Montar a referência'}
+                    {buscando ? t('Consultando…') : t('Montar a referência')}
                   </button>
                 </div>
               </form>
@@ -302,16 +308,16 @@ export function Referencias() {
                 </p>
               )}
 
-              <output className="visually-hidden">{achada ? `Referência montada com dados da ${achada.fonte}.` : ''}</output>
+              <output className="visually-hidden">{achada ? t('Referência montada com dados da {fonte}.', { fonte: achada.fonte }) : ''}</output>
               {achada && (
                 <div className="stack">
-                  <p className="label">Montada com dados da {achada.fonte}</p>
+                  <p className="label">{t('Montada com dados da {fonte}', { fonte: achada.fonte })}</p>
                   <p className="revisada__corrigida" style={{ margin: 0 }}>
                     <TextoFormatado texto={achada.referencia} />
                   </p>
                   {achada.avisos.length > 0 && (
                     <>
-                      <p className="label">Confira antes de usar</p>
+                      <p className="label">{t('Confira antes de usar')}</p>
                       <ul className="avisos">
                         {achada.avisos.map((a) => (
                           <li key={a}>{a}</li>
@@ -324,13 +330,13 @@ export function Referencias() {
                       variante="secundario"
                       onClick={() => {
                         setLista((atual) => (atual.trim() ? `${atual.trim()}\n` : '') + achada.referencia);
-                        setCopiado('Referência adicionada à lista.');
+                        setCopiado(t('Referência adicionada à lista.'));
                       }}
                     >
-                      Adicionar à lista
+                      {t('Adicionar à lista')}
                     </Botao>
-                    <Botao variante="secundario" onClick={() => void copiar([achada.referencia], 'Referência copiada, com o negrito.')}>
-                      Copiar
+                    <Botao variante="secundario" onClick={() => void copiar([achada.referencia], t('Referência copiada, com o negrito.'))}>
+                      {t('Copiar')}
                     </Botao>
                   </div>
                 </div>
@@ -339,7 +345,7 @@ export function Referencias() {
           </aside>
         </div>
 
-        <footer className="rodape">DEMONSTRAÇÃO · REVISÃO GERADA POR IA E DADOS DE BASES PÚBLICAS: CONFIRA COM SEU ORIENTADOR</footer>
+        <footer className="rodape">{t('DEMONSTRAÇÃO · REVISÃO GERADA POR IA E DADOS DE BASES PÚBLICAS: CONFIRA COM SEU ORIENTADOR')}</footer>
       </div>
     </div>
   );

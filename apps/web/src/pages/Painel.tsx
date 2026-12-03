@@ -16,6 +16,7 @@ import { Confirmacao } from '../components/Confirmacao';
 import { Desclassificar } from '../components/Desclassificar';
 import { EstadoDaTela } from '../components/EstadoDaTela';
 import { useRecurso } from '../hooks/useRecurso';
+import { localeAtual, useIdioma } from '../i18n/idioma';
 
 const PADRAO = 'ricardo-almeida';
 const LIMITE = 600;
@@ -27,7 +28,7 @@ const SITUACAO: Record<DadosPainel['orientandos'][number]['situacao'], { tom: 'a
 };
 
 const dataHora = (iso: string) =>
-  new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+  new Date(iso).toLocaleString(localeAtual(), { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 const hojeIso = () => new Date().toISOString().slice(0, 10);
 
 /**
@@ -43,6 +44,7 @@ export function Painel() {
   const [recusar, setRecusar] = useState<{ id: number; nome: string } | null>(null);
   const [aviso, setAviso] = useState<{ tipo: 'ok' | 'erro'; texto: string } | null>(null);
   const [texto, setTexto] = useState('');
+  const { t } = useIdioma();
 
   async function agir(acao: () => Promise<DadosPainel>, confirmacao: string) {
     setOcupado(true);
@@ -77,13 +79,13 @@ export function Painel() {
   async function aoEnviarDevolutiva(e: FormEvent) {
     e.preventDefault();
     if (mensagem.length < 3) return;
-    if (await agir(() => enviarDevolutiva(id, mensagem), 'Devolutiva enviada. Ela já aparece no dossiê da aluna.')) setTexto('');
+    if (await agir(() => enviarDevolutiva(id, mensagem), t('Devolutiva enviada. Ela já aparece no dossiê da aluna.'))) setTexto('');
   }
 
   async function aoRevisar(decisao: 'aprovar' | 'devolver') {
     const ok = await agir(
       () => revisarEtapa(id, decisao, mensagem.length >= 3 ? mensagem : undefined),
-      decisao === 'aprovar' ? 'Etapa aprovada. A próxima etapa foi liberada para a aluna.' : 'Etapa devolvida para ajustes, com a sua devolutiva.',
+      decisao === 'aprovar' ? t('Etapa aprovada. A próxima etapa foi liberada para a aluna.') : t('Etapa devolvida para ajustes, com a sua devolutiva.'),
     );
     if (ok) setTexto('');
   }
@@ -91,14 +93,14 @@ export function Painel() {
   return (
     <div className="page" data-setor="07">
       <div className="page__inner">
-        <Cabecalho usuario={{ nome: orientador.nome, detalhe: `Orientador · ${orientador.curso}` }} />
+        <Cabecalho usuario={{ nome: orientador.nome, detalhe: t('Orientador · {curso}', { curso: orientador.curso }) }} />
 
         <section className="stack" aria-labelledby="titulo-painel">
-          <p className="label label--lantern">Painel do orientador · arquivo de orientandos</p>
+          <p className="label label--lantern">{t('Painel do orientador · arquivo de orientandos')}</p>
           <h1 id="titulo-painel" className="display display--l">
-            <Desclassificar atraso={150}>Seus orientandos</Desclassificar>
+            <Desclassificar atraso={150}>{t('Seus orientandos')}</Desclassificar>
           </h1>
-          <nav aria-label="Professor da demonstração">
+          <nav aria-label={t('Professor da demonstração')}>
             {/* Abas em pílula do Bootstrap (nav-pills) */}
             <ul className="nav nav-pills seletor">
               {dados.professores.map((p) => (
@@ -112,24 +114,24 @@ export function Painel() {
           </nav>
         </section>
 
-        <dl className="numeros" aria-label="Resumo">
+        <dl className="numeros" aria-label={t('Resumo')}>
           <div className="numero">
-            <dt>Orientandos</dt>
+            <dt>{t('Orientandos')}</dt>
             <dd>{resumo.orientandos}</dd>
           </div>
           <div className="numero">
-            <dt>Vagas abertas</dt>
+            <dt>{t('Vagas abertas')}</dt>
             <dd>
               {resumo.vagasAbertas}
-              <span className="numero__de"> de {orientador.vagas.total}</span>
+              <span className="numero__de"> {t('de {total}', { total: orientador.vagas.total })}</span>
             </dd>
           </div>
           <div className={`numero${resumo.pedidosPendentes + resumo.aguardandoRevisao > 0 ? ' numero--lantern' : ''}`}>
-            <dt>Aguardam você</dt>
+            <dt>{t('Aguardam você')}</dt>
             <dd>{resumo.pedidosPendentes + resumo.aguardandoRevisao}</dd>
           </div>
           <div className={`numero${resumo.atrasados > 0 ? ' numero--alerta' : ''}`}>
-            <dt>Atrasados</dt>
+            <dt>{t('Atrasados')}</dt>
             <dd>{resumo.atrasados}</dd>
           </div>
         </dl>
@@ -144,32 +146,32 @@ export function Painel() {
             {pedidos.length > 0 && (
               <section className="stack" aria-labelledby="titulo-pedidos">
                 <h2 id="titulo-pedidos" className="label label--lantern">
-                  Pedidos de orientação
+                  {t('Pedidos de orientação')}
                 </h2>
                 {pedidos.map((p) => (
-                  <article key={p.id} className="card card--lantern" aria-label={`Pedido de ${p.aluna.nome}`}>
+                  <article key={p.id} className="card card--lantern" aria-label={t('Pedido de {nome}', { nome: p.aluna.nome })}>
                     <div className="ficha__topo">
                       <div className="stack" style={{ gap: 4 }}>
                         <h3 style={{ fontSize: 20 }}>{p.aluna.nome}</h3>
                         <p className="muted" style={{ margin: 0 }}>
-                          {p.aluna.detalhe} · pediu em {dataHora(p.quando)}
+                          {t(p.aluna.detalhe)} · {t('pediu em {quando}', { quando: dataHora(p.quando) })}
                         </p>
                       </div>
-                      <Carimbo tom="andamento" atraso={300}>{`Afinidade ${p.afinidade}`}</Carimbo>
+                      <Carimbo tom="andamento" atraso={300}>{p.afinidade === 'alta' ? 'Afinidade alta' : 'Afinidade média'}</Carimbo>
                     </div>
                     <p style={{ margin: 0 }}>
-                      <span className="muted">Tema: </span>
+                      <span className="muted">{t('Tema:')} </span>
                       {p.tema}
                     </p>
                     <p className="soft" style={{ margin: 0, fontSize: 15 }}>
-                      Em comum com as suas áreas: <strong>{p.areaEmComum}</strong>.
+                      {t('Em comum com as suas áreas:')} <strong>{p.areaEmComum}</strong>.
                     </p>
                     <div className="linha">
-                      <Botao disabled={ocupado} onClick={() => void agir(() => responderPedido(id, p.id, true), `Você aceitou orientar ${p.aluna.nome}. A etapa 3 dela foi liberada.`)}>
-                        Aceitar orientação
+                      <Botao disabled={ocupado} onClick={() => void agir(() => responderPedido(id, p.id, true), t('Você aceitou orientar {nome}. A etapa 3 dela foi liberada.', { nome: p.aluna.nome }))}>
+                        {t('Aceitar orientação')}
                       </Botao>
                       <Botao variante="secundario" disabled={ocupado} onClick={() => setRecusar({ id: p.id, nome: p.aluna.nome })}>
-                        Não posso neste semestre
+                        {t('Não posso neste semestre')}
                       </Botao>
                     </div>
                   </article>
@@ -179,7 +181,7 @@ export function Painel() {
 
             <section className="stack" aria-labelledby="titulo-orientandos">
               <h2 id="titulo-orientandos" className="label">
-                Orientandos
+                {t('Orientandos')}
               </h2>
               <ul className="orientandos">
                 {orientandos.map((o) => {
@@ -190,8 +192,8 @@ export function Painel() {
                         <span className="orientando__nome">{o.nome}</span>
                         <span className="orientando__tema">{o.tema}</span>
                         <span className="orientando__etapa">
-                          Etapa {o.etapa}: {o.tituloEtapa}
-                          {o.checklist && ` · checklist ${o.checklist.feitos} de ${o.checklist.total}`}
+                          {t('Etapa {numero}: {titulo}', { numero: o.etapa, titulo: o.tituloEtapa })}
+                          {o.checklist && ` · ${t('checklist {feitos} de {total}', { feitos: o.checklist.feitos, total: o.checklist.total })}`}
                         </span>
                         <span className="muted" style={{ fontSize: 14 }}>
                           {o.detalhe}
@@ -208,10 +210,10 @@ export function Painel() {
                             type="button"
                             className="alternar-som"
                             disabled={ocupado || lembradoHoje}
-                            aria-label={`${lembradoHoje ? 'Hotline avisada hoje' : 'Pedir lembrete à Hotline'} para ${o.nome}`}
-                            onClick={() => void agir(() => enviarLembrete(id, o.id), `A Hotline vai lembrar ${o.nome} do prazo.`)}
+                            aria-label={t(lembradoHoje ? 'Hotline avisada hoje para {nome}' : 'Pedir lembrete à Hotline para {nome}', { nome: o.nome })}
+                            onClick={() => void agir(() => enviarLembrete(id, o.id), t('A Hotline vai lembrar {nome} do prazo.', { nome: o.nome }))}
                           >
-                            {lembradoHoje ? 'Hotline avisada hoje' : 'Pedir lembrete à Hotline'}
+                            {lembradoHoje ? t('Hotline avisada hoje') : t('Pedir lembrete à Hotline')}
                           </button>
                         )}
                       </div>
@@ -220,21 +222,21 @@ export function Painel() {
                 })}
               </ul>
               <p className="muted" style={{ margin: 0, fontSize: 14 }}>
-                Sem ranking e sem nota de aluno: o painel mostra só etapa, prazo e o que depende de você.
+                {t('Sem ranking e sem nota de aluno: o painel mostra só etapa, prazo e o que depende de você.')}
               </p>
             </section>
           </main>
 
-          <aside className="col-lg-4 coluna-lateral" aria-label="Devolutiva">
+          <aside className="col-lg-4 coluna-lateral" aria-label={t('Devolutiva')}>
             {ana ? (
               <section className="card" aria-labelledby="titulo-devolutiva">
-                <p className="label label--lantern">Devolutiva · {ana.nome}</p>
+                <p className="label label--lantern">{t('Devolutiva')} · {ana.nome}</p>
                 <h2 id="titulo-devolutiva" style={{ fontSize: 18 }}>
-                  {ana.situacao === 'aguardando-revisao' ? `Revisar a etapa ${ana.etapa}: ${ana.tituloEtapa}` : 'Escrever para a aluna'}
+                  {ana.situacao === 'aguardando-revisao' ? t('Revisar a etapa {numero}: {titulo}', { numero: ana.etapa, titulo: ana.tituloEtapa }) : t('Escrever para a aluna')}
                 </h2>
                 <form className="formulario-conversa" onSubmit={aoEnviarDevolutiva}>
                   <label htmlFor="devolutiva" className="form-label formulario-conversa__rotulo">
-                    Sua devolutiva
+                    {t('Sua devolutiva')}
                   </label>
                   <textarea
                     id="devolutiva"
@@ -243,42 +245,42 @@ export function Painel() {
                     maxLength={LIMITE}
                     value={texto}
                     onChange={(e) => setTexto(e.target.value)}
-                    placeholder="O que está bom e o que ajustar"
+                    placeholder={t('O que está bom e o que ajustar')}
                     aria-describedby="dica-devolutiva"
                   />
                   <span id="dica-devolutiva" className="muted" style={{ fontSize: 13 }}>
-                    Aparece na hora no dossiê da aluna · {texto.length}/{LIMITE}
+                    {t('Aparece na hora no dossiê da aluna')} · {texto.length}/{LIMITE}
                   </span>
                   {ana.situacao === 'aguardando-revisao' ? (
                     <div className="linha">
                       <Botao disabled={ocupado} onClick={() => void aoRevisar('aprovar')}>
-                        Aprovar a etapa
+                        {t('Aprovar a etapa')}
                       </Botao>
                       <Botao variante="secundario" disabled={ocupado || mensagem.length < 3} onClick={() => void aoRevisar('devolver')}>
-                        Devolver para ajustes
+                        {t('Devolver para ajustes')}
                       </Botao>
                     </div>
                   ) : (
                     <div>
                       <Botao type="submit" disabled={ocupado || mensagem.length < 3}>
-                        Enviar devolutiva
+                        {t('Enviar devolutiva')}
                       </Botao>
                     </div>
                   )}
                   {ana.situacao === 'aguardando-revisao' && (
                     <span className="muted" style={{ fontSize: 13 }}>
-                      Para devolver, escreva o que precisa ser ajustado. Para aprovar, o texto é opcional.
+                      {t('Para devolver, escreva o que precisa ser ajustado. Para aprovar, o texto é opcional.')}
                     </span>
                   )}
                 </form>
                 {devolutivas.length > 0 && (
                   <>
-                    <h3 className="label">Enviadas</h3>
+                    <h3 className="label">{t('Enviadas')}</h3>
                     <ul className="devolutivas">
                       {devolutivas.map((d) => (
                         <li key={d.id} className={`devolutiva devolutiva--${d.tipo}`}>
                           <span className="devolutiva__topo">
-                            {d.tipo === 'lembrete' ? 'Lembrete da Hotline' : 'Devolutiva'} · etapa {d.etapa} · {dataHora(d.quando)}
+                            {d.tipo === 'lembrete' ? t('Lembrete da Hotline') : t('Devolutiva')} · {t('etapa {numero}', { numero: d.etapa })} · {dataHora(d.quando)}
                           </span>
                           <span className="devolutiva__texto">{d.texto}</span>
                         </li>
@@ -290,22 +292,22 @@ export function Painel() {
             ) : (
               <section className="card card--tracejado" aria-labelledby="titulo-como-testar">
                 <h2 id="titulo-como-testar" style={{ fontSize: 18 }}>
-                  Como ver o painel em ação
+                  {t('Como ver o painel em ação')}
                 </h2>
                 <ol className="passos">
-                  <li>Troque para a visão da aluna e abra a aba Orientadores.</li>
-                  <li>Clique em "Solicitar orientação" na ficha de {orientador.nome}.</li>
-                  <li>Volte aqui: o pedido aparece no topo, pronto para aceitar.</li>
+                  <li>{t('Troque para a visão da aluna e abra a aba Orientadores.')}</li>
+                  <li>{t('Clique em "Solicitar orientação" na ficha de {nome}.', { nome: orientador.nome })}</li>
+                  <li>{t('Volte aqui: o pedido aparece no topo, pronto para aceitar.')}</li>
                 </ol>
                 <Botao para={`/orientadores/${orientador.id}`} variante="secundario" largo>
-                  Ir para a ficha, como aluna
+                  {t('Ir para a ficha, como aluna')}
                 </Botao>
               </section>
             )}
           </aside>
         </div>
 
-        <footer className="rodape">PROTÓTIPO · DADOS FICTÍCIOS · ALUNOS E PROFESSORES INVENTADOS</footer>
+        <footer className="rodape">{t('PROTÓTIPO · DADOS FICTÍCIOS · ALUNOS E PROFESSORES INVENTADOS')}</footer>
 
         <Confirmacao
           aberta={recusar !== null}
@@ -316,12 +318,11 @@ export function Painel() {
           aoConfirmar={() => {
             const pedido = recusar;
             setRecusar(null);
-            if (pedido) void agir(() => responderPedido(id, pedido.id, false), 'Pedido recusado. A aluna foi avisada e pode escolher outro professor.');
+            if (pedido) void agir(() => responderPedido(id, pedido.id, false), t('Pedido recusado. A aluna foi avisada e pode escolher outro professor.'));
           }}
         >
           <p className="m-0">
-            {recusar?.nome} vai ver no dossiê que você não pode orientar neste semestre e volta a escolher um orientador. Não dá
-            para desfazer.
+            {t('{nome} vai ver no dossiê que você não pode orientar neste semestre e volta a escolher um orientador. Não dá para desfazer.', { nome: recusar?.nome ?? '' })}
           </p>
         </Confirmacao>
       </div>

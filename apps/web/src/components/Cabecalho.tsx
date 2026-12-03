@@ -3,7 +3,9 @@ import Navbar from 'react-bootstrap/Navbar';
 import { Link, NavLink, useLocation } from 'react-router';
 import { alunaFicticia } from '../data/ficticio';
 import { useEfeitos } from '../hooks/useEfeitos';
+import { useIdioma } from '../i18n/idioma';
 import { Logo } from './Logo';
+import { SeletorIdioma } from './SeletorIdioma';
 
 export type Perfil = 'aluno' | 'orientador';
 
@@ -56,6 +58,7 @@ export function Cabecalho({ usuario }: { usuario?: Usuario }) {
   const { pathname } = useLocation();
   const perfil = perfilDaRota(pathname);
   const [efeitos, alternarEfeitos] = useEfeitos();
+  const { t } = useIdioma();
   // Estado do menu recolhido (celular): controlado aqui para o botão anunciar aria-expanded ao leitor de tela
   const [menuAberto, setMenuAberto] = useState(false);
   const pessoa = usuario ?? (perfil === 'orientador' ? ORIENTADOR_PADRAO : alunaFicticia);
@@ -73,35 +76,38 @@ export function Cabecalho({ usuario }: { usuario?: Usuario }) {
     // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
     <Navbar as="header" role="banner" expand="lg" className="cabecalho" expanded={menuAberto} onToggle={setMenuAberto}>
       <Logo />
-      <Navbar.Toggle aria-controls="menu-principal" aria-expanded={menuAberto} label="Abrir ou fechar o menu" />
+      <Navbar.Toggle aria-controls="menu-principal" aria-expanded={menuAberto} label={t('Abrir ou fechar o menu')} />
       <Navbar.Collapse id="menu-principal" className="cabecalho__menu">
-      <nav className="cabecalho__nav" aria-label="Principal">
+      <nav className="cabecalho__nav" aria-label={t('Principal')}>
         <ul className="navbar-nav">
           {ABAS[perfil].map((aba) => (
             <li key={aba.para} className="nav-item">
               <NavLink to={aba.para} className="nav-link cabecalho__link">
-                {aba.rotulo}
+                {t(aba.rotulo)}
               </NavLink>
             </li>
           ))}
         </ul>
       </nav>
+      <div className="cabecalho__direita">
       <div className="usuario">
         <span className="usuario__avatar" aria-hidden="true">
           {iniciais}
         </span>
         <span className="usuario__texto">
           <strong>{pessoa.nome}</strong>
-          <span className="muted">{pessoa.detalhe}</span>
+          <span className="muted">{t(pessoa.detalhe)}</span>
           <span className="usuario__acoes">
             <Link to={perfil === 'aluno' ? '/painel' : '/dossie'} className="usuario__acao">
-              {perfil === 'aluno' ? 'Ver como orientador' : 'Ver como aluna'}
+              {perfil === 'aluno' ? t('Ver como orientador') : t('Ver como aluna')}
             </Link>
             <button type="button" className="usuario__acao" aria-pressed={efeitos} onClick={alternarEfeitos}>
-              Efeitos de luz
+              {t('Efeitos de luz')}
             </button>
           </span>
         </span>
+      </div>
+      <SeletorIdioma />
       </div>
       </Navbar.Collapse>
     </Navbar>

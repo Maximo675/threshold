@@ -8,6 +8,7 @@ import { EVENTO_LIGAR } from '../prazos/hotline';
 import { calcularPrazos, chaveDoDia, dataCurta, prazosParaLigar, textoDias, type Prazo, type PrazoCalculado } from '../prazos/prazos';
 import { MaquinaDeEscrever } from './MaquinaDeEscrever';
 import { TelefoneHotline } from './TelefoneHotline';
+import { t as traduzirAgora, useIdioma } from '../i18n/idioma';
 
 const CHAVE_ATENDIDA = 'threshold:hotline-atendida'; // localStorage: dia em que a pessoa atendeu
 const CHAVE_ADIADA = 'threshold:hotline-adiada'; // sessionStorage: "agora não" vale até fechar o navegador
@@ -34,7 +35,11 @@ function gravar(armazenamento: () => Storage, chave: string, valor: string) {
 }
 
 function recado(primeiro: PrazoCalculado): string {
-  return `Aqui é a **Hotline**, linha direta do seu TCC. ${primeiro.titulo}: **${textoDias(primeiro.dias)}** (${dataCurta(primeiro.data)}). Os próximos estão logo abaixo.`;
+  return traduzirAgora('Aqui é a **Hotline**, linha direta do seu TCC. {titulo}: **{dias}** ({data}). Os próximos estão logo abaixo.', {
+    titulo: primeiro.titulo,
+    dias: textoDias(primeiro.dias),
+    data: dataCurta(primeiro.data),
+  });
 }
 
 /**
@@ -57,6 +62,7 @@ export function ChamadaHotline({ hoje = AGORA, prazos: prazosFixos }: { hoje?: (
   const [sons, alternarSons] = useSons();
   const pararToque = useRef<() => void>(() => {});
   const tituloAtendida = useRef<HTMLHeadingElement>(null);
+  const { t } = useIdioma();
   // Os prazos são da aluna: nada de ligação no Briefing nem no painel do orientador
   const foraDoApp = pathname === '/' || pathname.startsWith('/painel');
 
@@ -200,7 +206,7 @@ export function ChamadaHotline({ hoje = AGORA, prazos: prazosFixos }: { hoje?: (
   const primeiro = prazos[0];
   const anuncio =
     estado === 'tocando' && primeiro
-      ? `A Hotline está ligando: ${primeiro.titulo}, ${textoDias(primeiro.dias)}.`
+      ? t('A Hotline está ligando: {titulo}, {dias}.', { titulo: primeiro.titulo, dias: textoDias(primeiro.dias) })
       : '';
 
   return (
@@ -218,14 +224,14 @@ export function ChamadaHotline({ hoje = AGORA, prazos: prazosFixos }: { hoje?: (
               <TelefoneHotline />
             </span>
             <div className="stack" style={{ gap: 2 }}>
-              <p className="label label--lantern">Hotline · linha direta</p>
+              <p className="label label--lantern">{t('Hotline · linha direta')}</p>
               {estado === 'tocando' ? (
                 <h2 id="titulo-chamada" className="chamada__titulo">
-                  Chamada sobre o seu prazo
+                  {t('Chamada sobre o seu prazo')}
                 </h2>
               ) : (
                 <h2 id="titulo-chamada" className="chamada__titulo" ref={tituloAtendida} tabIndex={-1}>
-                  Prazos do seu TCC
+                  {t('Prazos do seu TCC')}
                 </h2>
               )}
             </div>
@@ -238,13 +244,13 @@ export function ChamadaHotline({ hoje = AGORA, prazos: prazosFixos }: { hoje?: (
               </p>
               <div className="linha" style={{ gap: 10 }}>
                 <button type="button" className="btn btn-lantern botao chamada__botao" onClick={atender}>
-                  Atender
+                  {t('Atender')}
                 </button>
                 <button type="button" className="btn btn-arquivo botao chamada__botao" onClick={agoraNao}>
-                  Agora não
+                  {t('Agora não')}
                 </button>
                 <button type="button" className="alternar-som" aria-pressed={sons} onClick={alternarSons}>
-                  <span aria-hidden="true">{sons ? '♪' : '–'}</span> Sons
+                  <span aria-hidden="true">{sons ? '♪' : '–'}</span> {t('Sons')}
                 </button>
               </div>
             </>
@@ -253,7 +259,7 @@ export function ChamadaHotline({ hoje = AGORA, prazos: prazosFixos }: { hoje?: (
               <p className="chamada__recado">
                 <MaquinaDeEscrever texto={recado(primeiro)} som={sons} />
               </p>
-              <ol className="chamada__prazos" aria-label="Próximos prazos">
+              <ol className="chamada__prazos" aria-label={t('Próximos prazos')}>
                 {agenda.map((p) => (
                   <li key={p.id} className={`chamada__prazo chamada__prazo--${p.urgencia}`}>
                     <span>{p.titulo}</span>
@@ -265,10 +271,10 @@ export function ChamadaHotline({ hoje = AGORA, prazos: prazosFixos }: { hoje?: (
               </ol>
               <div className="linha" style={{ gap: 10 }}>
                 <Link to="/dossie" className="btn btn-arquivo botao chamada__botao" onClick={desligar}>
-                  Ver no dossiê
+                  {t('Ver no dossiê')}
                 </Link>
                 <button type="button" className="btn btn-arquivo botao chamada__botao" onClick={desligar}>
-                  Desligar
+                  {t('Desligar')}
                 </button>
               </div>
             </>

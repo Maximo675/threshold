@@ -1,3 +1,5 @@
+import { cabecalhoIdioma, t } from '../i18n/idioma';
+
 /** Cliente da API da Lantern. A chave da IA NUNCA passa por aqui: só o servidor fala com o provedor. */
 
 export type IdAgente = 'lantern' | 'archivist' | 'hotline' | 'board';
@@ -44,16 +46,16 @@ export async function enviarMensagem(mensagens: MensagemConversa[]): Promise<Res
   try {
     res = await fetch('/api/lantern/mensagens', {
       method: 'POST',
-      headers: { 'content-type': 'application/json' },
+      headers: { ...cabecalhoIdioma(), 'content-type': 'application/json' },
       body: JSON.stringify({ mensagens }),
     });
   } catch {
-    throw new ErroLantern('Sem conexão com o servidor. Confira se a plataforma está rodando.', 0);
+    throw new ErroLantern(t('Sem conexão com o servidor. Confira se a plataforma está rodando.'), 0);
   }
   const corpo = await res.json().catch(() => ({}));
   if (!res.ok)
     throw new ErroLantern(
-      corpo.erro ?? 'Algo deu errado. Tente de novo.',
+      corpo.erro ?? t('Algo deu errado. Tente de novo.'),
       res.status,
       corpo.codigo,
       typeof corpo.tenteEmSegundos === 'number' ? corpo.tenteEmSegundos : undefined,
@@ -86,16 +88,16 @@ export async function ligarOsFios(fichas: Fichas): Promise<RespostaRecorte> {
   try {
     res = await fetch('/api/lantern/recorte', {
       method: 'POST',
-      headers: { 'content-type': 'application/json' },
+      headers: { ...cabecalhoIdioma(), 'content-type': 'application/json' },
       body: JSON.stringify({ fichas }),
     });
   } catch {
-    throw new ErroLantern('Sem conexão com o servidor. Confira se a plataforma está rodando.', 0);
+    throw new ErroLantern(t('Sem conexão com o servidor. Confira se a plataforma está rodando.'), 0);
   }
   const corpo = await res.json().catch(() => ({}));
   if (!res.ok)
     throw new ErroLantern(
-      corpo.erro ?? 'Algo deu errado. Tente de novo.',
+      corpo.erro ?? t('Algo deu errado. Tente de novo.'),
       res.status,
       corpo.codigo,
       typeof corpo.tenteEmSegundos === 'number' ? corpo.tenteEmSegundos : undefined,

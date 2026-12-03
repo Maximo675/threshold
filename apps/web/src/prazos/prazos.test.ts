@@ -29,7 +29,7 @@ describe('Prazos', () => {
   });
 
   it('escreve os dias em português', () => {
-    expect([2, 1, 0, -1, -3].map(textoDias)).toEqual(['faltam 2 dias', 'falta 1 dia', 'é hoje', 'venceu ontem', 'venceu há 3 dias']);
+    expect([2, 1, 0, -1, -3].map((d) => textoDias(d))).toEqual(['faltam 2 dias', 'falta 1 dia', 'é hoje', 'venceu ontem', 'venceu há 3 dias']);
     expect(dataCurta('2026-10-30')).toBe('30/10');
     expect(dataCurta('2026-10-30', true)).toBe('30/10/2026');
   });

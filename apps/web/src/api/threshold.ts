@@ -1,3 +1,5 @@
+import { cabecalhoIdioma, t } from '../i18n/idioma';
+
 /**
  * Cliente da API do Threshold (dossiê, orientadores, painel, referências e fortaleza).
  * Tudo passa pelo nosso servidor (mesma origem): o navegador nunca fala direto com IA nem com bases públicas.
@@ -20,18 +22,19 @@ async function pedir<T>(metodo: 'GET' | 'POST' | 'PATCH' | 'DELETE', url: string
   try {
     res = await fetch(url, {
       method: metodo,
-      headers: corpo === undefined ? undefined : { 'content-type': 'application/json' },
+      // Accept-Language: o servidor responde dados, erros e textos da IA no idioma escolhido
+      headers: corpo === undefined ? cabecalhoIdioma() : { ...cabecalhoIdioma(), 'content-type': 'application/json' },
       body: corpo === undefined ? undefined : JSON.stringify(corpo),
     });
   } catch {
-    throw new ErroApi('Sem conexão com o servidor. Confira se a plataforma está rodando.', 0);
+    throw new ErroApi(t('Sem conexão com o servidor. Confira se a plataforma está rodando.'), 0);
   }
   const dados = await res.json().catch(() => ({}));
-  if (!res.ok) throw new ErroApi(dados.erro ?? 'Algo deu errado. Tente de novo.', res.status, dados.codigo);
+  if (!res.ok) throw new ErroApi(dados.erro ?? t('Algo deu errado. Tente de novo.'), res.status, dados.codigo);
   return dados as T;
 }
 
-export const mensagemDeErro = (erro: unknown) => (erro instanceof ErroApi ? erro.message : 'Algo deu errado. Tente de novo.');
+export const mensagemDeErro = (erro: unknown) => (erro instanceof ErroApi ? erro.message : t('Algo deu errado. Tente de novo.'));
 
 // ---------- Dossiê ----------
 
@@ -211,17 +214,20 @@ export interface Tarjado {
 export const tarjar = (texto: string) => pedir<Tarjado>('POST', '/api/fortaleza/tarjar', { texto });
 
 /**
+ * Os textos das verificações do navegador ficam em português aqui e são traduzidos na tela (t()),
+ * como os que vêm do servidor.
+ *
  * Busca o relatório e confere, no próprio navegador, os cabeçalhos de segurança que vieram na resposta.
  * (Em respostas da mesma origem o JavaScript enxerga todos os cabeçalhos.)
  */
 export async function obterRelatorio(): Promise<{ relatorio: RelatorioFortaleza; cabecalhos: Verificacao[] }> {
   let res: Response;
   try {
-    res = await fetch('/api/fortaleza/relatorio');
+    res = await fetch('/api/fortaleza/relatorio', { headers: cabecalhoIdioma() });
   } catch {
-    throw new ErroApi('Sem conexão com o servidor. Confira se a plataforma está rodando.', 0);
+    throw new ErroApi(t('Sem conexão com o servidor. Confira se a plataforma está rodando.'), 0);
   }
-  if (!res.ok) throw new ErroApi('Não consegui gerar o relatório agora. Tente de novo.', res.status);
+  if (!res.ok) throw new ErroApi(t('Não consegui gerar o relatório agora. Tente de novo.'), res.status);
   const relatorio = (await res.json()) as RelatorioFortaleza;
   const h = (nome: string) => res.headers.get(nome) ?? '';
   const csp = h('content-security-policy');
