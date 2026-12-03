@@ -176,6 +176,23 @@ h2, h3 { margin: 0; }
   gap: 10px;
   font-size: 14px;
 }
+/* Pessoa + seletor de idioma, à direita do cabeçalho */
+.cabecalho__direita { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 20px; }
+/* ---------- Seletor de idioma (PT | EN) ---------- */
+.seletor-idioma { flex: 0 0 auto; }
+/* a legenda escondida vem antes do 1º botão: devolve o canto arredondado que o btn-group tiraria */
+.seletor-idioma > .btn:first-of-type {
+  margin-left: 0;
+  border-top-left-radius: var(--bs-btn-border-radius);
+  border-bottom-left-radius: var(--bs-btn-border-radius);
+}
+.seletor-idioma .seletor-idioma__botao {
+  min-height: var(--touch-target);
+  min-width: var(--touch-target);
+  font-family: var(--font-mono);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
 .usuario__avatar {
   width: 36px;
   height: 36px;

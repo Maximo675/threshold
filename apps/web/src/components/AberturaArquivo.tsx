@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useMenosMovimento } from '../hooks/useMenosMovimento';
+import { useIdioma } from '../i18n/idioma';
 
 const CHAVE = 'threshold:abertura-vista';
 const LINHAS = ['PROTOCOLO TH-0001', 'VERIFICANDO CREDENCIAIS ............ OK', 'PSEUDONIMIZAÇÃO ATIVA ............... OK', 'ACESSANDO ARQUIVO'];
@@ -30,6 +31,7 @@ function marcarVisto() {
  */
 export function AberturaArquivo() {
   const reduzir = useMenosMovimento();
+  const { t } = useIdioma();
   const [visivel, setVisivel] = useState(() => !reduzir && !jaViu());
   const [saindo, setSaindo] = useState(false);
 
@@ -57,7 +59,7 @@ export function AberturaArquivo() {
         <div className="abertura__lampada" />
         {LINHAS.map((linha, i) => (
           <p key={linha} className="abertura__linha" style={{ animationDelay: `${150 + i * 320}ms` }}>
-            {linha}
+            {t(linha)}
             {i === LINHAS.length - 1 && <span className="maquina__cursor" />}
           </p>
         ))}

@@ -12,6 +12,7 @@ import { Orientadores } from './pages/Orientadores';
 import { Painel } from './pages/Painel';
 import { Referencias } from './pages/Referencias';
 import { Recorte } from './pages/Recorte';
+import { useIdioma } from './i18n/idioma';
 
 const TITULOS: Record<string, string> = {
   '/': 'Briefing',
@@ -27,11 +28,12 @@ const TITULOS: Record<string, string> = {
 /** Atualiza o <title> a cada rota (WCAG 2.4.2: página com título). */
 function TituloDaPagina() {
   const { pathname } = useLocation();
+  const { t } = useIdioma();
   useEffect(() => {
     // '/orientadores/helena-costa' usa o título de '/orientadores'
     const titulo = TITULOS[pathname] ?? TITULOS[`/${pathname.split('/')[1]}`];
-    document.title = titulo ? `${titulo} · Threshold` : 'Threshold';
-  }, [pathname]);
+    document.title = titulo ? `${t(titulo)} · Threshold` : 'Threshold';
+  }, [pathname, t]);
   return null;
 }
 

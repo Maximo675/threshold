@@ -13,6 +13,7 @@ import { criarProvedor, type ProvedorIA } from './lantern/provedores.js';
 import { criarRotaLantern } from './lantern/rota.js';
 import type { Logger } from './logger.js';
 import { criarRotaReferencias } from './referencias/rota.js';
+import { middlewareIdioma } from './i18n/idioma.js';
 import { criarPseudonimizador } from './security/pseudonimizar.js';
 
 export interface DependenciasApp {
@@ -46,6 +47,8 @@ export function criarApp(config: Config, logger: Logger, dependencias: Dependenc
       },
     }),
   );
+  // Idioma (PT | EN): antes de tudo que responde, para os erros também saírem traduzidos
+  app.use(middlewareIdioma);
   app.use(
     rateLimit({
       windowMs: 60_000,

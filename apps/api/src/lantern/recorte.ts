@@ -1,4 +1,5 @@
 import type { Request, Response } from 'express';
+import { instrucaoDeIdioma } from '../i18n/idioma.js';
 import { z } from 'zod';
 import { neutralizarEtiqueta, type Metricas } from '../fortaleza/metricas.js';
 import type { Logger } from '../logger.js';
@@ -155,7 +156,7 @@ export function criarTratadorRecorte(dep: DependenciasRecorte) {
       // O modelo às vezes devolve JSON quebrado ou cortado: uma segunda chance, com mais folga, antes de desistir
       const resultado = await pedirJson({
         provedor: dep.provedor,
-        sistema: PROMPT_RECORTE,
+        sistema: PROMPT_RECORTE + instrucaoDeIdioma(res.locals.idioma),
         mensagem,
         maxTokens: MAX_TOKENS_RECORTE,
         signal: controle.signal,

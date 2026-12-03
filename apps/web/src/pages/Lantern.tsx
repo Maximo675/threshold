@@ -10,6 +10,7 @@ import { TextoFormatado } from '../components/TextoFormatado';
 import { AGENTES, SUGESTOES } from '../data/agentes';
 import { useMenosMovimento } from '../hooks/useMenosMovimento';
 import { useSons } from '../hooks/useSons';
+import { useIdioma } from '../i18n/idioma';
 
 interface ItemConversa extends MensagemConversa {
   id: number;
@@ -39,6 +40,7 @@ export function Lantern() {
   const proximoId = useRef(1);
   const fimDaConversa = useRef<HTMLDivElement>(null);
   const campo = useRef<HTMLTextAreaElement>(null);
+  const { t } = useIdioma();
 
   useEffect(() => {
     statusLantern().then((s) => setOnline(s.online));
@@ -75,11 +77,11 @@ export function Lantern() {
     setCarregando(true);
     try {
       // Só as 10 últimas mensagens vão para o servidor (contexto suficiente, custo controlado)
-      const r = await enviarMensagem(historico.slice(-10).map(({ papel, texto: t }) => ({ papel, texto: t })));
+      const r = await enviarMensagem(historico.slice(-10).map(({ papel, texto: conteudoMsg }) => ({ papel, texto: conteudoMsg })));
       setItens((atual) => [...atual, { id: proximoId.current++, papel: 'lantern', texto: r.texto, agente: r.agente, animar: true }]);
       setProtecao(r.protecao);
     } catch (e) {
-      const mensagem = e instanceof ErroLantern ? e.message : 'Algo deu errado. Tente de novo.';
+      const mensagem = e instanceof ErroLantern ? e.message : t('Algo deu errado. Tente de novo.');
       if (e instanceof ErroLantern && e.codigo === 'IA_NAO_CONFIGURADA') setOnline(false);
       if (e instanceof ErroLantern && e.tenteEmSegundos) {
         setFaltam(e.tenteEmSegundos);
@@ -113,45 +115,45 @@ export function Lantern() {
         <Cabecalho />
 
         <section className="stack" aria-labelledby="titulo-lantern">
-          <p className="label label--lantern">Lantern · arquivo de conversa</p>
+          <p className="label label--lantern">{t('Lantern · arquivo de conversa')}</p>
           <h1 id="titulo-lantern" className="display display--l">
-            <Desclassificar>Converse com a Lantern</Desclassificar>
+            <Desclassificar>{t('Converse com a Lantern')}</Desclassificar>
           </h1>
           <p className="soft" style={{ margin: 0 }}>
-            Ela chama o especialista certo para cada pergunta. Ela orienta; o texto continua sendo seu.
+            {t('Ela chama o especialista certo para cada pergunta. Ela orienta; o texto continua sendo seu.')}
           </p>
         </section>
 
-        <ul className="agentes" aria-label="Agentes do Threshold">
+        <ul className="agentes" aria-label={t('Agentes do Threshold')}>
           {(Object.keys(AGENTES) as IdAgente[]).map((id) => (
             <li key={id} className={`agente agente--${id}`}>
               <span className="agente__nome">{AGENTES[id].nome}</span>
-              <span className="agente__papel">{AGENTES[id].papel}</span>
-              <span className="agente__descricao">{AGENTES[id].descricao}</span>
+              <span className="agente__papel">{t(AGENTES[id].papel)}</span>
+              <span className="agente__descricao">{t(AGENTES[id].descricao)}</span>
             </li>
           ))}
         </ul>
 
         {online === false && (
           <div className="aviso">
-            <strong>A Lantern está offline.</strong> Para conversar de verdade, configure o provedor de IA no arquivo{' '}
-            <code>.env</code> (passo a passo em <code>docs/05-como-rodar-e-testar.md</code>).
+            <strong>{t('A Lantern está offline.')}</strong> {t('Para conversar de verdade, configure o provedor de IA no arquivo')}{' '}
+            <code>.env</code> ({t('passo a passo em')} <code>docs/05-como-rodar-e-testar.md</code>).
           </div>
         )}
 
         <div className="row g-4 align-items-start">
           <main className="col-lg-8 coluna-principal">
-            <ol className="conversa" aria-label="Conversa com a Lantern" aria-live="polite" aria-busy={carregando}>
+            <ol className="conversa" aria-label={t('Conversa com a Lantern')} aria-live="polite" aria-busy={carregando}>
               <li className="mensagem mensagem--lantern">
                 <span className="mensagem__autor">Lantern</span>
                 <p className="mensagem__texto">
-                  <TextoFormatado texto={BOAS_VINDAS} />
+                  <TextoFormatado texto={t(BOAS_VINDAS)} />
                 </p>
               </li>
               {itens.map((item) =>
                 item.papel === 'aluno' ? (
                   <li key={item.id} className="mensagem mensagem--aluno">
-                    <span className="mensagem__autor">Você</span>
+                    <span className="mensagem__autor">{t('Você')}</span>
                     <p className="mensagem__texto">{item.texto}</p>
                   </li>
                 ) : (
@@ -159,7 +161,7 @@ export function Lantern() {
                     <span className="mensagem__autor">
                       Lantern
                       {item.agente && item.agente !== 'lantern' && (
-                        <span className={`selo selo--${item.agente}`}> · via {AGENTES[item.agente].nome}</span>
+                        <span className={`selo selo--${item.agente}`}> · {t('via')} {AGENTES[item.agente].nome}</span>
                       )}
                     </span>
                     <p className="mensagem__texto">
@@ -171,7 +173,7 @@ export function Lantern() {
               {carregando && (
                 <li className="mensagem mensagem--lantern mensagem--carregando">
                   <span className="lampada-mini" aria-hidden="true" />
-                  <span>A Lantern está consultando o arquivo…</span>
+                  <span>{t('A Lantern está consultando o arquivo…')}</span>
                 </li>
               )}
             </ol>
@@ -179,11 +181,11 @@ export function Lantern() {
 
             {itens.length === 0 && (
               <div className="stack">
-                <p className="label">Experimente perguntar</p>
+                <p className="label">{t('Experimente perguntar')}</p>
                 <div className="sugestoes">
                   {SUGESTOES.map((s) => (
-                    <button key={s} type="button" className="sugestao" onClick={() => void enviar(s)} disabled={carregando || esperando || online === false}>
-                      {s}
+                    <button key={s} type="button" className="sugestao" onClick={() => void enviar(t(s))} disabled={carregando || esperando || online === false}>
+                      {t(s)}
                     </button>
                   ))}
                 </div>
@@ -198,7 +200,7 @@ export function Lantern() {
 
             <form className="formulario-conversa" onSubmit={aoEnviar}>
               <label htmlFor="mensagem" className="form-label formulario-conversa__rotulo">
-                Sua mensagem
+                {t('Sua mensagem')}
               </label>
               <textarea
                 id="mensagem"
@@ -209,17 +211,17 @@ export function Lantern() {
                 value={texto}
                 onChange={(e) => setTexto(e.target.value)}
                 onKeyDown={aoTeclar}
-                placeholder="Cole uma referência ou pergunte sobre o seu TCC"
+                placeholder={t('Cole uma referência ou pergunte sobre o seu TCC')}
                 aria-describedby="dica-mensagem"
               />
               <div className="linha" style={{ justifyContent: 'space-between' }}>
                 <span id="dica-mensagem" className="muted" style={{ fontSize: 13 }}>
-                  Enter envia · Shift+Enter quebra a linha · {texto.length}/{LIMITE}
+                  {t('Enter envia · Shift+Enter quebra a linha')} · {texto.length}/{LIMITE}
                 </span>
                 {/* Sem animação (reduzir movimento) a máquina não toca, então o botão fica só no painel da Hotline */}
                 {!reduzir && (
                   <button type="button" className="alternar-som" aria-pressed={som} onClick={alternarSom}>
-                    <span aria-hidden="true">{som ? '♪' : '–'}</span> Sons
+                    <span aria-hidden="true">{som ? '♪' : '–'}</span> {t('Sons')}
                   </button>
                 )}
                 <button
@@ -227,43 +229,42 @@ export function Lantern() {
                   className="btn btn-lantern botao"
                   disabled={carregando || esperando || !texto.trim() || online === false}
                 >
-                  {esperando ? `Aguarde ${faltam} s` : 'Enviar à Lantern'}
+                  {esperando ? t('Aguarde {s} s', { s: faltam }) : t('Enviar à Lantern')}
                 </button>
               </div>
             </form>
           </main>
 
-          <aside className="col-lg-4 coluna-lateral" aria-label="Proteção de dados">
+          <aside className="col-lg-4 coluna-lateral" aria-label={t('Proteção de dados')}>
             <section className="card" aria-labelledby="titulo-protecao">
               <h2 id="titulo-protecao" style={{ fontSize: 18 }}>
-                Proteção ativa
+                {t('Proteção ativa')}
               </h2>
               <p className="muted" style={{ margin: 0, fontSize: 14 }}>
-                Antes de sair do servidor, nomes e e-mails viram códigos, e CPF e telefone são removidos. Veja o que a IA recebeu
-                da sua última mensagem:
+                {t('Antes de sair do servidor, nomes e e-mails viram códigos, e CPF e telefone são removidos. Veja o que a IA recebeu da sua última mensagem:')}
               </p>
               {protecao ? (
                 <>
-                  <pre className="enviado-ia" aria-label="Texto enviado à IA">
+                  <pre className="enviado-ia" aria-label={t('Texto enviado à IA')}>
                     {protecao.enviadoAIA}
                   </pre>
                   <p className="muted" style={{ margin: 0, fontSize: 13 }}>
                     {protecao.substituicoes === 0
-                      ? 'Nenhum dado pessoal encontrado nesta conversa.'
-                      : `${protecao.substituicoes} trecho(s) protegido(s) nesta conversa.`}
+                      ? t('Nenhum dado pessoal encontrado nesta conversa.')
+                      : t('{n} trecho(s) protegido(s) nesta conversa.', { n: protecao.substituicoes })}
                   </p>
                 </>
               ) : (
                 <p className="muted linha" style={{ margin: 0, fontSize: 14, gap: 10 }}>
                   <Tarja largura={90} rotulo="" />
-                  <span>Aparece depois da primeira mensagem. Teste escrevendo &quot;Sou a Ana Souza&quot;.</span>
+                  <span>{t('Aparece depois da primeira mensagem. Teste escrevendo "Sou a Ana Souza".')}</span>
                 </p>
               )}
             </section>
           </aside>
         </div>
 
-        <footer className="rodape">DEMONSTRAÇÃO · DADOS FICTÍCIOS · RESPOSTAS GERADAS POR IA: CONFIRA COM SEU ORIENTADOR</footer>
+        <footer className="rodape">{t('DEMONSTRAÇÃO · DADOS FICTÍCIOS · RESPOSTAS GERADAS POR IA: CONFIRA COM SEU ORIENTADOR')}</footer>
       </div>
     </div>
   );

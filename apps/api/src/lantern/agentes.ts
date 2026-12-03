@@ -33,9 +33,10 @@ export function rotear(texto: string): IdAgente {
     /\b[A-ZÀ-Ú]{2,}, [A-ZÀ-Ú][a-zà-ú]+/.test(texto) || // SOBRENOME, Nome
     /\b\d+\.? ?ed\b/.test(t) ||
     /disponivel em|acesso em|et al\.?|\bdoi\b|\bisbn\b/.test(t);
-  if (pareceReferencia || /\babnt\b|\bnbr\b|referencia|citac|formata|norma/.test(t)) return 'archivist';
-  if (/orientador|orientadora|orientacao|professor|professora|\bbanca\b/.test(t)) return 'board';
-  if (/etapa|prazo|proximo passo|cronograma|entrega|atrasad|o que falta|por onde comec/.test(t)) return 'hotline';
+  // Palavras em português e em inglês (a plataforma tem o seletor PT | EN)
+  if (pareceReferencia || /\babnt\b|\bnbr\b|referencia|citac|formata|norma|reference|citation|format|\bstandard/.test(t)) return 'archivist';
+  if (/orientador|orientadora|orientacao|professor|professora|\bbanca\b|advisor|adviser|supervisor|mentor|committee/.test(t)) return 'board';
+  if (/etapa|prazo|proximo passo|cronograma|entrega|atrasad|o que falta|por onde comec|\bstage|\bstep|deadline|schedule|\bdue\b|\blate\b|where do i start/.test(t)) return 'hotline';
   return 'lantern';
 }
 

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { mensagemDeErro } from '../api/threshold';
+import { useIdioma } from '../i18n/idioma';
 
 /**
  * Carrega um dado da API e guarda os três estados que toda tela precisa mostrar: carregando, erro e pronto.
@@ -15,6 +16,8 @@ export function useRecurso<T>(buscar: () => Promise<T>, atualizarACadaMs?: numbe
   const [erro, setErro] = useState<string | null>(null);
   const [versao, setVersao] = useState(0);
   const geracao = useRef(0);
+  // Trocar o idioma busca de novo: os dados da demonstração e os erros vêm traduzidos do servidor
+  const { idioma } = useIdioma();
 
   useEffect(() => {
     let vivo = true;
@@ -31,7 +34,7 @@ export function useRecurso<T>(buscar: () => Promise<T>, atualizarACadaMs?: numbe
     return () => {
       vivo = false;
     };
-  }, [buscar, versao]);
+  }, [buscar, versao, idioma]);
 
   useEffect(() => {
     if (!atualizarACadaMs) return;

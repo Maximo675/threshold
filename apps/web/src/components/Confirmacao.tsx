@@ -1,6 +1,7 @@
 import { useId, type ReactNode } from 'react';
 import Modal from 'react-bootstrap/Modal';
 import { useMenosMovimento } from '../hooks/useMenosMovimento';
+import { useIdioma } from '../i18n/idioma';
 
 interface ConfirmacaoProps {
   aberta: boolean;
@@ -21,13 +22,14 @@ interface ConfirmacaoProps {
  * Com "reduzir movimento" no sistema, a janela aparece sem animação.
  */
 export function Confirmacao({ aberta, titulo, children, confirmar, cancelar = 'Cancelar', aoConfirmar, aoFechar }: ConfirmacaoProps) {
+  const { t } = useIdioma();
   const idTitulo = useId();
   const menosMovimento = useMenosMovimento();
   return (
     <Modal show={aberta} onHide={aoFechar} centered aria-labelledby={idTitulo} animation={!menosMovimento}>
-      <Modal.Header closeButton closeLabel="Fechar">
+      <Modal.Header closeButton closeLabel={t('Fechar')}>
         <Modal.Title id={idTitulo} as="h2">
-          {titulo}
+          {t(titulo)}
         </Modal.Title>
       </Modal.Header>
       <Modal.Body>{children}</Modal.Body>
@@ -35,10 +37,10 @@ export function Confirmacao({ aberta, titulo, children, confirmar, cancelar = 'C
         {/* autoFocus: o foco cai na opção que não desfaz nada */}
         {/* oxlint-disable-next-line jsx-a11y/no-autofocus */}
         <button type="button" className="btn btn-arquivo botao" onClick={aoFechar} autoFocus>
-          {cancelar}
+          {t(cancelar)}
         </button>
         <button type="button" className="btn btn-alerta botao" onClick={aoConfirmar}>
-          {confirmar}
+          {t(confirmar)}
         </button>
       </Modal.Footer>
     </Modal>

@@ -20,6 +20,7 @@ import { EstadoDaTela } from '../components/EstadoDaTela';
 import { useRecurso } from '../hooks/useRecurso';
 import { ligarHotline } from '../prazos/hotline';
 import { calcularPrazos, dataCurta, textoDias, type Urgencia } from '../prazos/prazos';
+import { localeAtual, t, useIdioma } from '../i18n/idioma';
 
 const CARIMBO_DO_PRAZO: Record<Urgencia, { tom: 'alerta' | 'andamento' | 'aprovado'; texto: string } | null> = {
   vencido: { tom: 'alerta', texto: 'Vencido' },
@@ -32,41 +33,48 @@ const CARIMBO_DO_PRAZO: Record<Urgencia, { tom: 'alerta' | 'andamento' | 'aprova
 const TIPO_DEVOLUTIVA: Record<Devolutiva['tipo'], string> = { devolutiva: 'Devolutiva', lembrete: 'Lembrete da Hotline', sistema: 'Aviso' };
 
 const dataHora = (iso: string) =>
-  new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+  new Date(iso).toLocaleString(localeAtual(), { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 
-/** Para onde cada item do checklist leva dentro da plataforma. */
-function atalhoDoItem(texto: string): { rotulo: string; para: string } | null {
-  if (texto.includes('Sala de Recorte')) return { rotulo: 'Abrir a Sala de Recorte', para: '/recorte' };
-  if (texto.includes('Archivist')) return { rotulo: 'Abrir as Referências', para: '/referencias' };
-  if (texto.includes('Board')) return { rotulo: 'Perguntar ao Board', para: `/lantern?pergunta=${encodeURIComponent('Que orientador combina com o meu tema?')}` };
-  if (texto.includes('fichas') || texto.includes('Solicitar orientação')) return { rotulo: 'Ver orientadores', para: '/orientadores' };
+/**
+ * Para onde cada item do checklist leva dentro da plataforma.
+ * Usa o id do item (e não o texto), porque o texto chega traduzido quando a plataforma está em inglês.
+ */
+function atalhoDoItem(id: string): { rotulo: string; para: string } | null {
+  if (id === 'e3-1') return { rotulo: t('Abrir a Sala de Recorte'), para: '/recorte' };
+  if (id === 'e3-3' || id === 'e5-1') return { rotulo: t('Abrir as Referências'), para: '/referencias' };
+  if (id === 'e2-2') return { rotulo: t('Perguntar ao Board'), para: `/lantern?pergunta=${encodeURIComponent(t('Que orientador combina com o meu tema?'))}` };
+  if (id === 'e2-1' || id === 'e2-3') return { rotulo: t('Ver orientadores'), para: '/orientadores' };
   return null;
 }
 
 /** O cartão "próximo passo" muda conforme o estado do dossiê. */
 function proximoPasso(d: DadosDossie): { titulo: string; texto: string; acao?: { rotulo: string; para: string } } {
-  if (d.concluido) return { titulo: 'Dossiê completo', texto: 'Todas as etapas foram aprovadas. Bom trabalho na banca!' };
+  if (d.concluido) return { titulo: t('Dossiê completo'), texto: t('Todas as etapas foram aprovadas. Bom trabalho na banca!') };
   const atual = d.etapas.find((e) => e.estado === 'atual' || e.estado === 'em-revisao');
-  if (!atual) return { titulo: 'Tudo em dia', texto: 'Nenhuma etapa aberta agora.' };
+  if (!atual) return { titulo: t('Tudo em dia'), texto: t('Nenhuma etapa aberta agora.') };
   if (atual.estado === 'em-revisao') {
     return {
-      titulo: 'Aguardando a revisão',
-      texto: `A etapa "${atual.titulo}" está com ${d.orientador?.nome ?? 'o orientador'}. Você recebe a devolutiva aqui.`,
-      acao: { rotulo: 'Ver como orientador (demo)', para: '/painel' },
+      titulo: t('Aguardando a revisão'),
+      texto: t('A etapa "{etapa}" está com {orientador}. Você recebe a devolutiva aqui.', { etapa: atual.titulo, orientador: d.orientador?.nome ?? t('o orientador') }),
+      acao: { rotulo: t('Ver como orientador (demo)'), para: '/painel' },
     };
   }
   if (d.pedido?.estado === 'pendente') {
     return {
-      titulo: 'Pedido enviado',
-      texto: `${d.pedido.orientadorNome} recebeu o seu pedido de orientação. A resposta aparece aqui.`,
-      acao: { rotulo: 'Ver como orientador (demo)', para: `/painel/${d.pedido.orientadorId}` },
+      titulo: t('Pedido enviado'),
+      texto: t('{orientador} recebeu o seu pedido de orientação. A resposta aparece aqui.', { orientador: d.pedido.orientadorNome }),
+      acao: { rotulo: t('Ver como orientador (demo)'), para: `/painel/${d.pedido.orientadorId}` },
     };
   }
   const pendente = atual.checklist.find((i) => !i.feito);
   if (!pendente) {
-    return { titulo: 'Checklist completo', texto: `Envie a etapa "${atual.titulo}" para o orientador revisar. O botão está na própria etapa.` };
+    return { titulo: t('Checklist completo'), texto: t('Envie a etapa "{etapa}" para o orientador revisar. O botão está na própria etapa.', { etapa: atual.titulo }) };
   }
-  return { titulo: pendente.texto, texto: `Etapa ${atual.numero}: ${atual.titulo}. ${atual.descricao}`, acao: atalhoDoItem(pendente.texto) ?? undefined };
+  return {
+    titulo: pendente.texto,
+    texto: t('Etapa {numero}: {titulo}. {descricao}', { numero: atual.numero, titulo: atual.titulo, descricao: atual.descricao }),
+    acao: atalhoDoItem(pendente.id) ?? undefined,
+  };
 }
 
 /** Tela 2 — Dossiê do aluno: etapas com checklist que salva, prazos, devolutivas e próximo passo. */
@@ -77,6 +85,7 @@ export function Dossie() {
   const [aviso, setAviso] = useState<string | null>(null);
   const [confirmarReinicio, setConfirmarReinicio] = useState(false);
   const [hoje] = useState(() => new Date()); // fixo durante a visita: a contagem não muda no meio da tela
+  const { t } = useIdioma();
 
   async function agir(acao: () => Promise<DadosDossie>) {
     setOcupado(true);
@@ -127,22 +136,20 @@ export function Dossie() {
         <div className="row g-4 align-items-start">
           <main className="col-lg-8 coluna-principal">
             <section className="stack" aria-labelledby="titulo-dossie">
-              <p className="label">Dossiê {dados.protocolo}</p>
+              <p className="label">{t('Dossiê')} {dados.protocolo}</p>
               <h1 id="titulo-dossie" className="display display--l">
                 <Desclassificar atraso={150}>{dados.tema}</Desclassificar>
               </h1>
               <p className="muted linha" style={{ margin: 0, gap: 24, fontSize: 15 }}>
                 <span>
-                  <strong className="soft">
-                    {concluidas} de {etapas.length}
-                  </strong>{' '}
-                  etapas concluídas
+                  <strong className="soft">{t('{feitas} de {total}', { feitas: concluidas, total: etapas.length })}</strong>{' '}
+                  {t('etapas concluídas')}
                 </span>
                 <span>
-                  Entrega oficial: <strong className="soft">{dataCurta(dados.entregaOficial, true)}</strong>
+                  {t('Entrega oficial:')} <strong className="soft">{dataCurta(dados.entregaOficial, true)}</strong>
                 </span>
                 <span>
-                  Orientador: <strong className="soft">{dados.orientador?.nome ?? 'ainda não escolhido'}</strong>
+                  {t('Orientador:')} <strong className="soft">{dados.orientador?.nome ?? t('ainda não escolhido')}</strong>
                 </span>
               </p>
               {/* Barra de progresso do Bootstrap (div com role, como na documentação dele); o aria diz o valor ao leitor de tela */}
@@ -150,11 +157,11 @@ export function Dossie() {
                 className="progress"
                 // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- é o padrão da barra do Bootstrap
                 role="progressbar"
-                aria-label="Progresso do TCC"
+                aria-label={t('Progresso do TCC')}
                 aria-valuemin={0}
                 aria-valuemax={etapas.length}
                 aria-valuenow={concluidas}
-                aria-valuetext={`${concluidas} de ${etapas.length} etapas (${percentual}%)`}
+                aria-valuetext={t('{feitas} de {total} etapas ({percentual}%)', { feitas: concluidas, total: etapas.length, percentual })}
               >
                 <div className="progress-bar" style={{ width: `${percentual}%` }} />
               </div>
@@ -162,7 +169,7 @@ export function Dossie() {
 
             <section className="stack" aria-labelledby="titulo-etapas">
               <h2 id="titulo-etapas" className="label">
-                Etapas do dossiê
+                {t('Etapas do dossiê')}
               </h2>
               <ol className="stack" style={{ margin: 0, padding: 0, listStyle: 'none' }}>
                 {etapas.map((etapa) => {
@@ -173,22 +180,22 @@ export function Dossie() {
                       etapa={etapa}
                       ocupado={ocupado}
                       aoMarcar={aoMarcar}
-                      status={etapa.numero === primeiraBloqueada ? `CLASSIFICADO · LIBERA NA ETAPA ${String(etapa.numero - 1).padStart(2, '0')}` : undefined}
+                      status={etapa.numero === primeiraBloqueada ? t('CLASSIFICADO · LIBERA NA ETAPA {numero}', { numero: String(etapa.numero - 1).padStart(2, '0') }) : undefined}
                     >
                       {etapa.estado === 'atual' && etapa.numero === 2 && dados.pedido?.estado !== 'pendente' && (
-                        <Botao para="/orientadores">Ver orientadores</Botao>
+                        <Botao para="/orientadores">{t('Ver orientadores')}</Botao>
                       )}
                       {etapa.estado === 'atual' && etapa.numero === 2 && dados.pedido?.estado === 'pendente' && (
                         <Botao variante="secundario" disabled={ocupado} onClick={() => void agir(cancelarPedido)}>
-                          Cancelar o pedido
+                          {t('Cancelar o pedido')}
                         </Botao>
                       )}
                       {etapa.estado === 'atual' && etapa.numero >= 3 && (
                         <>
                           <Botao disabled={ocupado || !completa} onClick={() => void agir(enviarParaRevisao)}>
-                            Enviar etapa ao orientador
+                            {t('Enviar etapa ao orientador')}
                           </Botao>
-                          {!completa && <span className="muted" style={{ fontSize: 14 }}>Conclua o checklist para enviar.</span>}
+                          {!completa && <span className="muted" style={{ fontSize: 14 }}>{t('Conclua o checklist para enviar.')}</span>}
                         </>
                       )}
                     </Etapa>
@@ -200,9 +207,9 @@ export function Dossie() {
             </section>
           </main>
 
-          <aside className="col-lg-4 coluna-lateral" aria-label="Próximos passos">
+          <aside className="col-lg-4 coluna-lateral" aria-label={t('Próximos passos')}>
             <section className="card card--lantern lantern-brilho" aria-labelledby="titulo-proximo">
-              <p className="label label--lantern">Lantern · próximo passo</p>
+              <p className="label label--lantern">{t('Lantern · próximo passo')}</p>
               <h2 id="titulo-proximo" style={{ fontSize: 22 }}>
                 {passo.titulo}
               </h2>
@@ -217,9 +224,9 @@ export function Dossie() {
             </section>
 
             <section className="card" aria-labelledby="titulo-prazos">
-              <p className="label label--lantern">Hotline · linha direta</p>
+              <p className="label label--lantern">{t('Hotline · linha direta')}</p>
               <h2 id="titulo-prazos" style={{ fontSize: 18 }}>
-                Prazos
+                {t('Prazos')}
               </h2>
               <ul className="prazos">
                 {prazos.map((p) => {
@@ -243,27 +250,27 @@ export function Dossie() {
                 })}
               </ul>
               <p className="muted" style={{ margin: 0, fontSize: 14 }}>
-                A Hotline liga para você quando um prazo está a 14 dias ou menos.
+                {t('A Hotline liga para você quando um prazo está a 14 dias ou menos.')}
               </p>
               <Botao variante="secundario" largo onClick={ligarHotline}>
-                Simular ligação da Hotline
+                {t('Simular ligação da Hotline')}
               </Botao>
             </section>
 
             <section className="card" aria-labelledby="titulo-devolutivas">
               <h2 id="titulo-devolutivas" style={{ fontSize: 18 }}>
-                Do seu orientador
+                {t('Do seu orientador')}
               </h2>
               {dados.devolutivas.length === 0 ? (
                 <p className="muted" style={{ margin: 0, fontSize: 15 }}>
-                  As devolutivas e os avisos do orientador aparecem aqui.
+                  {t('As devolutivas e os avisos do orientador aparecem aqui.')}
                 </p>
               ) : (
                 <ul className="devolutivas">
                   {dados.devolutivas.map((d) => (
                     <li key={d.id} className={`devolutiva devolutiva--${d.tipo}`}>
                       <span className="devolutiva__topo">
-                        {TIPO_DEVOLUTIVA[d.tipo]} · etapa {d.etapa} · {dataHora(d.quando)}
+                        {t(TIPO_DEVOLUTIVA[d.tipo])} · {t('etapa {numero}', { numero: d.etapa })} · {dataHora(d.quando)}
                       </span>
                       <span className="devolutiva__texto">{d.texto}</span>
                       {d.tipo === 'devolutiva' && <span className="devolutiva__autor">{d.autor}</span>}
@@ -276,11 +283,11 @@ export function Dossie() {
         </div>
 
         <footer className="rodape rodape--acoes">
-          <span>PROTÓTIPO · DADOS FICTÍCIOS · O DOSSIÊ FICA SALVO NO SERVIDOR ATÉ ELE REINICIAR</span>
+          <span>{t('PROTÓTIPO · DADOS FICTÍCIOS · O DOSSIÊ FICA SALVO NO SERVIDOR ATÉ ELE REINICIAR')}</span>
           <span className="linha" style={{ gap: 16 }}>
-            <Link to="/painel">Ver como orientador</Link>
+            <Link to="/painel">{t('Ver como orientador')}</Link>
             <button type="button" className="link-botao" disabled={ocupado} onClick={() => setConfirmarReinicio(true)}>
-              Reiniciar a demonstração
+              {t('Reiniciar a demonstração')}
             </button>
           </span>
         </footer>
@@ -296,8 +303,7 @@ export function Dossie() {
           }}
         >
           <p className="m-0">
-            O dossiê da Ana volta ao começo: checklist desmarcado, pedido de orientação, devolutivas e etapas aprovadas são
-            apagados. Isso vale também para quem estiver vendo como orientador.
+            {t('O dossiê da Ana volta ao começo: checklist desmarcado, pedido de orientação, devolutivas e etapas aprovadas são apagados. Isso vale também para quem estiver vendo como orientador.')}
           </p>
         </Confirmacao>
       </div>

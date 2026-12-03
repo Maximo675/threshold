@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { EtapaDossie } from '../api/threshold';
 import { Carimbo, Tarja } from './Carimbo';
+import { useIdioma } from '../i18n/idioma';
 
 interface Props {
   etapa: EtapaDossie;
@@ -21,6 +22,7 @@ export function Etapa({ etapa, ocupado = false, aoMarcar, status, children }: Pr
   const atraso = 500 + numero * 160;
   const aberta = estado === 'atual' || estado === 'em-revisao';
   const feitos = checklist.filter((i) => i.feito).length;
+  const { t } = useIdioma();
 
   return (
     <li className={`etapa etapa--${estado}`} aria-current={aberta ? 'step' : undefined}>
@@ -29,7 +31,7 @@ export function Etapa({ etapa, ocupado = false, aoMarcar, status, children }: Pr
       </span>
       <div className="etapa__conteudo">
         <span className="etapa__titulo">
-          <span className="visually-hidden">Etapa {numero}: </span>
+          <span className="visually-hidden">{t('Etapa {numero}:', { numero })} </span>
           {titulo}
         </span>
         {estado === 'classificado' ? (
@@ -55,12 +57,12 @@ export function Etapa({ etapa, ocupado = false, aoMarcar, status, children }: Pr
           Em revisão
         </Carimbo>
       )}
-      {estado === 'classificado' && <span className="etapa__status">{status ?? 'CLASSIFICADO'}</span>}
+      {estado === 'classificado' && <span className="etapa__status">{status ?? t('CLASSIFICADO')}</span>}
 
       {aberta && (
         <div className="etapa__detalhe">
           <p className="label" id={`checklist-${numero}`}>
-            Checklist · {feitos} de {checklist.length}
+            {t('Checklist · {feitos} de {total}', { feitos, total: checklist.length })}
           </p>
           <ul className="checklist" aria-labelledby={`checklist-${numero}`}>
             {checklist.map((item) => (
@@ -79,7 +81,7 @@ export function Etapa({ etapa, ocupado = false, aoMarcar, status, children }: Pr
                   />
                   <span>
                     {item.texto}
-                    {item.automatico && <span className="muted"> (marca sozinho)</span>}
+                    {item.automatico && <span className="muted"> {t('(marca sozinho)')}</span>}
                   </span>
                 </label>
               </li>

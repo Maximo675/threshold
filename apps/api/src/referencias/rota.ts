@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { instrucaoDeIdioma } from '../i18n/idioma.js';
 import { rateLimit } from 'express-rate-limit';
 import { z } from 'zod';
 import { neutralizarEtiqueta, type Metricas } from '../fortaleza/metricas.js';
@@ -220,7 +221,7 @@ export function criarRotaReferencias(dep: Dependencias): Router {
     try {
       const itens = await pedirJson({
         provedor: dep.provedor,
-        sistema: promptRevisao(dep.regrasAbnt),
+        sistema: promptRevisao(dep.regrasAbnt) + instrucaoDeIdioma(res.locals.idioma),
         mensagem: `<referencias_do_aluno>\n${lista}\n</referencias_do_aluno>`,
         maxTokens: MAX_TOKENS_REVISAO,
         signal: controle.signal,

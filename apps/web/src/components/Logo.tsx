@@ -1,4 +1,5 @@
 import { Link } from 'react-router';
+import { useIdioma } from '../i18n/idioma';
 
 /** Marca do Threshold: um batente de porta com uma fresta de luz âmbar (o "limiar"). */
 export function MarcaLimiar({ tamanho = 28 }: { tamanho?: number }) {
@@ -11,8 +12,9 @@ export function MarcaLimiar({ tamanho = 28 }: { tamanho?: number }) {
 }
 
 export function Logo({ para = '/dossie' }: { para?: string }) {
+  const { t } = useIdioma();
   return (
-    <Link to={para} className="logo" aria-label="Threshold, ir para o dossiê">
+    <Link to={para} className="logo" aria-label={t('Threshold, ir para o dossiê')}>
       <MarcaLimiar />
       <span className="logo__wordmark" aria-hidden="true">
         THRESHOLD
