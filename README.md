@@ -9,9 +9,9 @@
 
 | Integrante | Usuário no GitHub | Páginas pelas quais responde |
 | --- | --- | --- |
-| Maximo Di Giorgio | [@Maximo675](https://github.com/Maximo675) | Sala de Recorte, Referências, Lantern |
-| Nicole (preencher o nome completo) | (preencher) | Dossiê, Orientadores, Painel do orientador |
-| Caroline (preencher o nome completo) | (preencher) | Briefing, Fortaleza |
+| Maximo Di Giorgio | [@Maximo675](https://github.com/Maximo675) 172421760 | Sala de Recorte, Referências, Lantern |
+| Nicole Karolyne da Silva Mendes Balão  | 172313357 | Dossiê, Orientadores, Painel do orientador |
+| Caroline Andrade Araldi |172320037 | Briefing, Fortaleza |
 
 - **Documentação resumida** (proposta, funcionalidades, APIs, Bootstrap): [docs/09-a3-documentacao-resumida.md](docs/09-a3-documentacao-resumida.md)
 - **APIs**: Crossref (artigo pelo DOI) e BrasilAPI (livro pelo ISBN), que viram referência ABNT na tela; API REST própria; IA (Claude).
