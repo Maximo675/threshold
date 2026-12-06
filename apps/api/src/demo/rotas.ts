@@ -36,64 +36,69 @@ const rota =
     }
   };
 
-export function criarRotasDemo(estado: EstadoDemo): Router {
+/**
+ * `estado` pode ser um estado único (testes e uso local) ou uma função que devolve o estado de quem chamou
+ * (link público: uma demonstração por visitante, veja sessoes.ts).
+ */
+export function criarRotasDemo(estado: EstadoDemo | ((req: Request, res: Response) => EstadoDemo)): Router {
+  const e = (req: Request, res: Response): EstadoDemo => (typeof estado === 'function' ? estado(req, res) : estado);
   const r = Router();
 
   // ---------- Aluna ----------
-  r.get('/dossie', rota(() => estado.dossie()));
+  r.get('/dossie', rota((req, res) => e(req, res).dossie()));
 
   r.patch(
     '/dossie/checklist/:id',
-    rota((req) => {
+    rota((req, res) => {
       const id = validar(Id, req.params.id);
       const { feito } = validar(z.object({ feito: z.boolean() }), req.body);
-      return estado.alternarItem(id, feito);
+      return e(req, res).alternarItem(id, feito);
     }),
   );
 
   r.post(
     '/dossie/pedido',
-    rota((req) => estado.pedirOrientacao(validar(z.object({ orientadorId: Id }), req.body).orientadorId)),
+    rota((req, res) => e(req, res).pedirOrientacao(validar(z.object({ orientadorId: Id }), req.body).orientadorId)),
   );
-  r.delete('/dossie/pedido', rota(() => estado.cancelarPedido()));
-  r.post('/dossie/revisao', rota(() => estado.enviarParaRevisao()));
+  r.delete('/dossie/pedido', rota((req, res) => e(req, res).cancelarPedido()));
+  r.post('/dossie/revisao', rota((req, res) => e(req, res).enviarParaRevisao()));
 
-  r.get('/orientadores', rota(() => ({ orientadores: estado.orientadores() })));
+  r.get('/orientadores', rota((req, res) => ({ orientadores: e(req, res).orientadores() })));
 
   // ---------- Orientador ----------
-  r.get('/painel/:id', rota((req) => estado.painel(validar(Id, req.params.id))));
+  r.get('/painel/:id', rota((req, res) => e(req, res).painel(validar(Id, req.params.id))));
 
   r.post(
     '/painel/:id/pedidos/:pedidoId',
-    rota((req) => {
+    rota((req, res) => {
       const id = validar(Id, req.params.id);
       const pedidoId = validar(z.coerce.number().int().positive(), req.params.pedidoId);
       const { aceitar } = validar(z.object({ aceitar: z.boolean() }), req.body);
-      return estado.responderPedido(id, pedidoId, aceitar);
+      return e(req, res).responderPedido(id, pedidoId, aceitar);
     }),
   );
 
   r.post(
     '/painel/:id/devolutivas',
-    rota((req) => estado.enviarDevolutiva(validar(Id, req.params.id), validar(z.object({ texto: Texto }), req.body).texto)),
+    rota((req, res) => e(req, res).enviarDevolutiva(validar(Id, req.params.id), validar(z.object({ texto: Texto }), req.body).texto)),
   );
 
   r.post(
     '/painel/:id/revisao',
-    rota((req) => {
+    rota((req, res) => {
       const id = validar(Id, req.params.id);
       const corpo = validar(z.object({ decisao: z.enum(['aprovar', 'devolver']), texto: Texto.optional() }), req.body);
-      return estado.revisarEtapa(id, corpo.decisao, corpo.texto);
+      return e(req, res).revisarEtapa(id, corpo.decisao, corpo.texto);
     }),
   );
 
   r.post(
     '/painel/:id/lembretes',
-    rota((req) => estado.enviarLembrete(validar(Id, req.params.id), validar(z.object({ orientandoId: Id }), req.body).orientandoId)),
+    rota((req, res) => e(req, res).enviarLembrete(validar(Id, req.params.id), validar(z.object({ orientandoId: Id }), req.body).orientandoId)),
   );
 
   // ---------- Demonstração ----------
-  r.post('/demo/reiniciar', rota(() => estado.reiniciar()));
+  r.post('/demo/reiniciar', rota((req, res) => e(req, res).reiniciar()));
 
   return r;
 }

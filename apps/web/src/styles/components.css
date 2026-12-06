@@ -600,3 +600,60 @@ code {
 }
 .recorte__puxar[aria-pressed='true'] { border-color: var(--color-alert); color: var(--color-text); }
 details.card summary { cursor: pointer; font-weight: 600; min-height: var(--touch-target); display: flex; align-items: center; }
+
+/* ---------- Celular e tablet (abaixo de 992 px) ---------- */
+/*
+ * As abas ficam sempre à vista: uma faixa que rola para o lado, presa no topo da tela.
+ * O botão ☰ guarda só a pessoa, os efeitos de luz e o idioma.
+ */
+@media (max-width: 991.98px) {
+  .cabecalho {
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+    margin: -24px -24px 0;
+    padding: 12px 24px 0;
+    background: color-mix(in srgb, var(--color-bg) 94%, transparent);
+    backdrop-filter: blur(6px);
+  }
+  .cabecalho__nav {
+    order: 3;
+    flex: 0 0 calc(100% + 48px);
+    margin: 0 -24px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    /* um leve esmaecido na borda direita indica que dá para rolar */
+    mask-image: linear-gradient(to right, #000 88%, transparent);
+  }
+  .cabecalho__nav::-webkit-scrollbar { display: none; }
+  .cabecalho__nav .navbar-nav { flex-direction: row; flex-wrap: nowrap; padding: 0 24px; gap: 0; }
+  .navbar-nav .nav-link.cabecalho__link { white-space: nowrap; padding: 0 12px; }
+  .navbar-nav .nav-link.cabecalho__link--troca { color: var(--color-lantern); }
+  .cabecalho__menu { order: 4; flex-basis: 100%; }
+  .cabecalho__menu.show, .cabecalho__menu.collapsing { padding-bottom: 12px; }
+}
+
+/* ---------- Celular (abaixo de 576 px) ---------- */
+@media (max-width: 575.98px) {
+  /* Menos margem lateral: mais espaço útil para o conteúdo */
+  .page { padding: 16px 16px 32px; }
+  .cabecalho { margin: -16px -16px 0; padding: 12px 16px 0; }
+  .cabecalho__nav { flex-basis: calc(100% + 32px); margin: 0 -16px; }
+  .cabecalho__nav .navbar-nav { padding: 0 16px; }
+  .page__inner { gap: 28px; }
+  /* Lantern: os quatro agentes em duas colunas compactas, para a conversa aparecer logo */
+  .agentes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .agente { padding: 10px 12px; }
+  .agente__nome { font-size: 13px; letter-spacing: 0.08em; }
+  .agente__papel { font-size: 11px; letter-spacing: 0.08em; }
+  .agente__descricao { display: none; }
+}
+
+/* ---------- Computador (992 px ou mais) ---------- */
+/* As abas ficam fora do menu recolhível: a pessoa e o idioma vão para a direita, numa linha só */
+@media (min-width: 992px) {
+  .cabecalho { flex-wrap: nowrap; }
+  .cabecalho__menu { justify-content: flex-end; }
+  .cabecalho__direita { flex-wrap: nowrap; }
+}

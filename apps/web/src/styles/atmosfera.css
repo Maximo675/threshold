@@ -68,7 +68,8 @@ body {
 }
 
 /* 3. Sinalização de setor */
-.page { position: relative; z-index: 1; overflow: hidden; }
+/* clip (e não só hidden): corta os números decorativos sem criar área de rolagem, assim o cabeçalho "sticky" do celular funciona */
+.page { position: relative; z-index: 1; overflow: hidden; overflow: clip; }
 .page__inner { position: relative; z-index: 1; }
 .page[data-setor]::before {
   content: attr(data-setor);

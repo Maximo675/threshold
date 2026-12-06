@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Navbar from 'react-bootstrap/Navbar';
 import { Link, NavLink, useLocation } from 'react-router';
 import { alunaFicticia } from '../data/ficticio';
@@ -51,7 +51,9 @@ const ORIENTADOR_PADRAO: Usuario = { nome: 'Prof. Ricardo Almeida', detalhe: 'Or
 
 /**
  * Cabeçalho do app (componente "Cabeçalho" no Figma), feito com a Navbar do Bootstrap (React-Bootstrap).
- * No computador, as abas ficam numa linha; abaixo de 992 px, elas se recolhem num menu com botão (☰).
+ * No computador, as abas ficam numa linha. No celular e no tablet (abaixo de 992 px), as abas continuam
+ * sempre visíveis, numa faixa que rola para o lado e fica presa no topo; só a pessoa, os efeitos e o idioma
+ * vão para o menu com botão (☰). Assim as salas da plataforma ficam fáceis de achar no celular.
  * A aba ativa recebe aria-current="page" (o NavLink do React Router cuida disso e da classe .active).
  */
 export function Cabecalho({ usuario }: { usuario?: Usuario }) {
@@ -61,6 +63,14 @@ export function Cabecalho({ usuario }: { usuario?: Usuario }) {
   const { t } = useIdioma();
   // Estado do menu recolhido (celular): controlado aqui para o botão anunciar aria-expanded ao leitor de tela
   const [menuAberto, setMenuAberto] = useState(false);
+  // No celular, a faixa de abas rola para o lado: traz a aba da tela atual para a vista
+  const faixa = useRef<HTMLElement>(null);
+  useEffect(() => {
+    // (scrollLeft, e não scrollIntoView, para não mexer na rolagem vertical da página)
+    const nav = faixa.current;
+    const ativa = nav?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (nav && ativa) nav.scrollLeft = Math.max(0, ativa.offsetLeft - (nav.clientWidth - ativa.offsetWidth) / 2);
+  }, [pathname]);
   const pessoa = usuario ?? (perfil === 'orientador' ? ORIENTADOR_PADRAO : alunaFicticia);
   const iniciais = pessoa.nome
     .replace(/^Profa?\.\s*/, '')
@@ -77,8 +87,7 @@ export function Cabecalho({ usuario }: { usuario?: Usuario }) {
     <Navbar as="header" role="banner" expand="lg" className="cabecalho" expanded={menuAberto} onToggle={setMenuAberto}>
       <Logo />
       <Navbar.Toggle aria-controls="menu-principal" aria-expanded={menuAberto} label={t('Abrir ou fechar o menu')} />
-      <Navbar.Collapse id="menu-principal" className="cabecalho__menu">
-      <nav className="cabecalho__nav" aria-label={t('Principal')}>
+      <nav className="cabecalho__nav" aria-label={t('Principal')} ref={faixa}>
         <ul className="navbar-nav">
           {ABAS[perfil].map((aba) => (
             <li key={aba.para} className="nav-item">
@@ -87,8 +96,15 @@ export function Cabecalho({ usuario }: { usuario?: Usuario }) {
               </NavLink>
             </li>
           ))}
+          {/* Só no celular: atalho para a outra visão (no computador ele fica junto da pessoa, à direita) */}
+          <li className="nav-item d-lg-none">
+            <NavLink to={perfil === 'aluno' ? '/painel' : '/dossie'} className="nav-link cabecalho__link cabecalho__link--troca">
+              {perfil === 'aluno' ? t('Visão do orientador') : t('Visão da aluna')}
+            </NavLink>
+          </li>
         </ul>
       </nav>
+      <Navbar.Collapse id="menu-principal" className="cabecalho__menu">
       <div className="cabecalho__direita">
       <div className="usuario">
         <span className="usuario__avatar" aria-hidden="true">
