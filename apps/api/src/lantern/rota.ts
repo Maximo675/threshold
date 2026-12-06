@@ -1,4 +1,4 @@
-import { Router } from 'express';
+import { Router, type Request, type Response } from 'express';
 import { instrucaoDeIdioma } from '../i18n/idioma.js';
 import { rateLimit } from 'express-rate-limit';
 import { z } from 'zod';
@@ -35,7 +35,7 @@ interface Dependencias {
   timeoutMs?: number;
   maxTokens?: number;
   /** Dossiê e orientadores no estado atual, para a Hotline e o Board responderem com o que está na tela. */
-  contexto?: () => ContextoAluno;
+  contexto?: (req: Request, res: Response) => ContextoAluno;
   /** Contadores da tela Fortaleza (só números). */
   metricas?: Metricas;
 }
@@ -105,7 +105,7 @@ export function criarRotaLantern(dep: Dependencias): Router {
         return r.texto;
       };
 
-      const sistema = proteger(promptDoAgente(agente, dep.regrasAbnt, dep.contexto?.()) + instrucaoDeIdioma(res.locals.idioma));
+      const sistema = proteger(promptDoAgente(agente, dep.regrasAbnt, dep.contexto?.(req, res)) + instrucaoDeIdioma(res.locals.idioma));
       const mensagensIA = mensagens.map((m) =>
         m.papel === 'aluno'
           ? { papel: 'user' as const, texto: `<mensagem_do_aluno>\n${proteger(neutralizarEtiqueta(m.texto, 'mensagem_do_aluno', dep.metricas))}\n</mensagem_do_aluno>` }

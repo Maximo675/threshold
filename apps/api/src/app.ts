@@ -4,8 +4,9 @@ import express, { type ErrorRequestHandler, type Express } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import helmet from 'helmet';
 import type { Config } from './config.js';
-import { criarEstadoDemo, type EstadoDemo } from './demo/estado.js';
+import type { EstadoDemo } from './demo/estado.js';
 import { criarRotasDemo } from './demo/rotas.js';
+import { criarSessoesDemo } from './demo/sessoes.js';
 import { criarMetricas } from './fortaleza/metricas.js';
 import { criarRotaFortaleza } from './fortaleza/rota.js';
 import { carregarBaseAbnt } from './lantern/base-abnt.js';
@@ -19,7 +20,10 @@ import { criarPseudonimizador } from './security/pseudonimizar.js';
 export interface DependenciasApp {
   /** Provedor de IA. Se omitido, é montado a partir da configuração (null = Lantern offline). */
   provedor?: ProvedorIA | null;
-  /** Estado da demonstração (dossiê, pedidos, devolutivas). Se omitido, começa do zero. */
+  /**
+   * Estado da demonstração (dossiê, pedidos, devolutivas), compartilhado por todos.
+   * Se omitido, cada visitante ganha a sua própria cópia (cookie anônimo; veja demo/sessoes.ts).
+   */
   estado?: EstadoDemo;
   /** fetch das consultas a bases públicas (DOI e ISBN). Os testes trocam por um falso. */
   buscar?: typeof fetch;
@@ -76,7 +80,10 @@ export function criarApp(config: Config, logger: Logger, dependencias: Dependenc
     res.json({ status: 'ok', servico: 'threshold-api' });
   });
 
-  const estado = dependencias.estado ?? criarEstadoDemo();
+  // Estado único (testes e quem passar um) ou uma demonstração por visitante (padrão, usado no link público)
+  const unico = dependencias.estado;
+  const sessoes = unico ? null : criarSessoesDemo();
+  const estadoDe = (req: express.Request, res: express.Response): EstadoDemo => (unico ?? sessoes!.estadoDe(req, res));
   const regrasAbnt = carregarBaseAbnt();
   if (regrasAbnt.length === 0) logger.warn('base ABNT não encontrada (data/abnt/nbr6023-regras.json): o Archivist vai responder sem as regras');
   const provedor = dependencias.provedor === undefined ? criarProvedor(config) : dependencias.provedor;
@@ -89,7 +96,7 @@ export function criarApp(config: Config, logger: Logger, dependencias: Dependenc
       regrasAbnt,
       logger,
       limitePorMinuto: config.LIMITE_LANTERN_POR_MINUTO,
-      contexto: () => estado.contextoParaIA(),
+      contexto: (req, res) => estadoDe(req, res).contextoParaIA(),
       metricas,
     }),
   );
@@ -98,7 +105,7 @@ export function criarApp(config: Config, logger: Logger, dependencias: Dependenc
     criarRotaReferencias({ provedor, pseudonimizador, regrasAbnt, logger, metricas, limitePorMinuto: config.LIMITE_LANTERN_POR_MINUTO, buscar: dependencias.buscar }),
   );
   app.use('/api/fortaleza', criarRotaFortaleza({ config, pseudonimizador, regrasAbnt, metricas, iaConfigurada: provedor !== null }));
-  app.use('/api', criarRotasDemo(estado));
+  app.use('/api', criarRotasDemo(estadoDe));
 
   // Qualquer outra rota /api que não existe: 404 em JSON
   app.use('/api', (_req, res) => {

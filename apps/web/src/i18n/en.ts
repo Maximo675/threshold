@@ -31,6 +31,8 @@ export const EN: Record<string, string> = {
   Referências: 'References',
   Lantern: 'Lantern',
   Orientadores: 'Advisors',
+  'Visão do orientador': 'Advisor view',
+  'Visão da aluna': 'Student view',
   'Painel do orientador': "Advisor's dashboard",
   Fortaleza: 'Fortress',
 

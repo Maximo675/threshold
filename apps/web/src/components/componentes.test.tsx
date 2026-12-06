@@ -58,14 +58,14 @@ describe('Cabecalho', () => {
   it('a aluna vê as seis salas e o atalho para a visão do orientador', () => {
     comRotas(<Cabecalho />, '/dossie');
     const abas = within(screen.getByRole('navigation', { name: 'Principal' })).getAllByRole('link').map((a) => a.textContent);
-    expect(abas).toEqual(['Dossiê', 'Recorte', 'Referências', 'Lantern', 'Orientadores', 'Fortaleza']);
+    expect(abas).toEqual(['Dossiê', 'Recorte', 'Referências', 'Lantern', 'Orientadores', 'Fortaleza', 'Visão do orientador']);
     expect(screen.getByText('Ana Souza')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Ver como orientador' })).toHaveAttribute('href', '/painel');
   });
 
   it('no painel, o cabeçalho é do orientador; a Fortaleza mantém o último perfil usado', () => {
     const { unmount } = comRotas(<Cabecalho />, '/painel');
-    expect(within(screen.getByRole('navigation', { name: 'Principal' })).getAllByRole('link').map((a) => a.textContent)).toEqual(['Painel', 'Fortaleza']);
+    expect(within(screen.getByRole('navigation', { name: 'Principal' })).getAllByRole('link').map((a) => a.textContent)).toEqual(['Painel', 'Fortaleza', 'Visão da aluna']);
     expect(screen.getByRole('link', { name: 'Ver como aluna' })).toHaveAttribute('href', '/dossie');
     unmount();
     comRotas(<Cabecalho />, '/fortaleza');
