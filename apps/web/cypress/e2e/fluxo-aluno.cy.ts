@@ -92,13 +92,18 @@ describe('Fluxo da aluna', () => {
     cy.contains('h2', 'Prazos do seu TCC').should('not.exist');
   });
 
-  it('no celular, o menu do Bootstrap se recolhe num botão e abre com um toque', () => {
+  it('no celular, as abas ficam sempre à vista e o resto do menu se recolhe num botão', () => {
     cy.viewport(390, 844);
     cy.visit('/dossie');
-    cy.get('nav[aria-label="Principal"]').should('not.be.visible');
+    // As abas não ficam escondidas: estão na faixa do topo, prontas para o toque
+    cy.get('nav[aria-label="Principal"]').should('be.visible');
+    cy.get('nav[aria-label="Principal"] a').contains('Visão do orientador').should('exist');
+    // A pessoa e o idioma ficam no menu recolhido (☰)
+    cy.contains('strong', 'Ana Souza').should('not.be.visible');
     cy.get('button[aria-label="Abrir ou fechar o menu"]').should('have.attr', 'aria-expanded', 'false').click();
     cy.get('button[aria-label="Abrir ou fechar o menu"]').should('have.attr', 'aria-expanded', 'true');
-    cy.get('nav[aria-label="Principal"] a').contains('Referências').should('be.visible').click();
+    cy.contains('strong', 'Ana Souza').should('be.visible');
+    cy.get('nav[aria-label="Principal"] a').contains('Referências').scrollIntoView().click();
     cy.location('pathname').should('eq', '/referencias');
     cy.injectAxe();
     cy.checkA11y(undefined, WCAG_AA);
