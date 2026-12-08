@@ -180,7 +180,7 @@ export function Dossie() {
                       etapa={etapa}
                       ocupado={ocupado}
                       aoMarcar={aoMarcar}
-                      status={etapa.numero === primeiraBloqueada ? t('CLASSIFICADO · LIBERA NA ETAPA {numero}', { numero: String(etapa.numero - 1).padStart(2, '0') }) : undefined}
+                      status={etapa.numero === primeiraBloqueada ? t('BLOQUEADA · LIBERA APÓS A ETAPA {numero}', { numero: String(etapa.numero - 1).padStart(2, '0') }) : undefined}
                     >
                       {etapa.estado === 'atual' && etapa.numero === 2 && dados.pedido?.estado !== 'pendente' && (
                         <Botao para="/orientadores">{t('Ver orientadores')}</Botao>

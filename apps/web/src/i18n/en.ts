@@ -31,6 +31,8 @@ export const EN: Record<string, string> = {
   Referências: 'References',
   Lantern: 'Lantern',
   Orientadores: 'Advisors',
+  'Como usar': 'How to use',
+  'Nova conversa': 'New conversation',
   'Visão do orientador': 'Advisor view',
   'Visão da aluna': 'Student view',
   'Painel do orientador': "Advisor's dashboard",
@@ -38,7 +40,7 @@ export const EN: Record<string, string> = {
 
   // ---------- Etapa ----------
   'Etapa {numero}:': 'Stage {numero}:',
-  CLASSIFICADO: 'CLASSIFIED',
+  BLOQUEADA: 'LOCKED',
   'Checklist · {feitos} de {total}': 'Checklist · {feitos} of {total}',
   '(marca sozinho)': '(checks itself)',
   'Detalhes liberados quando a etapa anterior for concluída.': 'Details unlock when the previous stage is completed.',
@@ -121,7 +123,7 @@ export const EN: Record<string, string> = {
   "Progresso do TCC": "Thesis progress",
   "{feitas} de {total} etapas ({percentual}%)": "{feitas} of {total} stages ({percentual}%)",
   "Etapas do dossiê": "Dossier stages",
-  "CLASSIFICADO · LIBERA NA ETAPA {numero}": "CLASSIFIED · UNLOCKS AT STAGE {numero}",
+  "BLOQUEADA · LIBERA APÓS A ETAPA {numero}": "LOCKED · UNLOCKS AFTER STAGE {numero}",
   "Cancelar o pedido": "Cancel the request",
   "Enviar etapa ao orientador": "Send stage to advisor",
   "Conclua o checklist para enviar.": "Finish the checklist to send it.",

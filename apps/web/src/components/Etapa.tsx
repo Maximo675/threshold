@@ -8,7 +8,7 @@ interface Props {
   /** Uma ação está em andamento: novos cliques no checklist são ignorados até o servidor responder. */
   ocupado?: boolean;
   aoMarcar?: (id: string, feito: boolean) => void;
-  /** Texto do lado direito das etapas bloqueadas (ex.: "CLASSIFICADO · LIBERA NA ETAPA 02"). */
+  /** Texto do lado direito das etapas bloqueadas (ex.: "BLOQUEADA · LIBERA APÓS A ETAPA 02"). */
   status?: string;
   /** Ações da etapa (botões), mostradas abaixo do checklist. */
   children?: ReactNode;
@@ -57,7 +57,7 @@ export function Etapa({ etapa, ocupado = false, aoMarcar, status, children }: Pr
           Em revisão
         </Carimbo>
       )}
-      {estado === 'classificado' && <span className="etapa__status">{status ?? t('CLASSIFICADO')}</span>}
+      {estado === 'classificado' && <span className="etapa__status">{status ?? t('BLOQUEADA')}</span>}
 
       {aberta && (
         <div className="etapa__detalhe">

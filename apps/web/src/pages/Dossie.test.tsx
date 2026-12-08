@@ -23,7 +23,7 @@ describe('Dossiê', () => {
     expect(barra).toHaveAttribute('aria-valuenow', '1');
     expect(barra).toHaveAttribute('aria-valuemax', '6');
     expect(screen.getByText('Em andamento').closest('li')).toHaveTextContent('Escolha do orientador');
-    expect(screen.getByText('CLASSIFICADO · LIBERA NA ETAPA 02')).toBeInTheDocument();
+    expect(screen.getByText('BLOQUEADA · LIBERA APÓS A ETAPA 02')).toBeInTheDocument();
     expect(screen.getByText('ainda não escolhido')).toBeInTheDocument();
     expect(screen.getByText('01/01/2099', { exact: false })).toBeInTheDocument();
   });

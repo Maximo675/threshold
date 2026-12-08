@@ -117,6 +117,10 @@ export function Cabecalho({ usuario }: { usuario?: Usuario }) {
             <Link to={perfil === 'aluno' ? '/painel' : '/dossie'} className="usuario__acao">
               {perfil === 'aluno' ? t('Ver como orientador') : t('Ver como aluna')}
             </Link>
+            {/* Heurística 10 (ajuda e documentação): o briefing promete "você pode voltar a ele quando quiser" */}
+            <Link to="/" className="usuario__acao">
+              {t('Como usar')}
+            </Link>
             <button type="button" className="usuario__acao" aria-pressed={efeitos} onClick={alternarEfeitos}>
               {t('Efeitos de luz')}
             </button>
