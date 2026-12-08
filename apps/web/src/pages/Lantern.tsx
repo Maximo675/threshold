@@ -36,6 +36,13 @@ export function Lantern() {
   const [faltam, setFaltam] = useState(0);
   const [protecao, setProtecao] = useState<{ enviadoAIA: string; substituicoes: number } | null>(null);
   const [som, alternarSom] = useSons();
+  /** Apaga a conversa desta tela (nada fica guardado no servidor) e devolve o foco ao campo. */
+  const novaConversa = () => {
+    setItens([]);
+    setErro(null);
+    setProtecao(null);
+    campo.current?.focus();
+  };
   const reduzir = useMenosMovimento();
   const proximoId = useRef(1);
   const fimDaConversa = useRef<HTMLDivElement>(null);
@@ -218,6 +225,12 @@ export function Lantern() {
                 <span id="dica-mensagem" className="muted" style={{ fontSize: 13 }}>
                   {t('Enter envia · Shift+Enter quebra a linha')} · {texto.length}/{LIMITE}
                 </span>
+                {/* Heurística 3 (controle e liberdade): recomeçar a conversa a qualquer momento */}
+                {itens.length > 0 && !carregando && (
+                  <button type="button" className="btn btn-arquivo botao" onClick={novaConversa}>
+                    {t('Nova conversa')}
+                  </button>
+                )}
                 {/* Sem animação (reduzir movimento) a máquina não toca, então o botão fica só no painel da Hotline */}
                 {!reduzir && (
                   <button type="button" className="alternar-som" aria-pressed={som} onClick={alternarSom}>

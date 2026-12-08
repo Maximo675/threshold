@@ -61,6 +61,8 @@ describe('Cabecalho', () => {
     expect(abas).toEqual(['Dossiê', 'Recorte', 'Referências', 'Lantern', 'Orientadores', 'Fortaleza', 'Visão do orientador']);
     expect(screen.getByText('Ana Souza')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Ver como orientador' })).toHaveAttribute('href', '/painel');
+    // Heurística 10: o briefing (ajuda) fica sempre a um clique
+    expect(screen.getByRole('link', { name: 'Como usar' })).toHaveAttribute('href', '/');
   });
 
   it('no painel, o cabeçalho é do orientador; a Fortaleza mantém o último perfil usado', () => {
@@ -150,6 +152,6 @@ describe('Etapa', () => {
     );
     expect(screen.queryByText('não deveria aparecer')).not.toBeInTheDocument();
     expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
-    expect(screen.getByText('CLASSIFICADO')).toBeInTheDocument();
+    expect(screen.getByText('BLOQUEADA')).toBeInTheDocument();
   });
 });

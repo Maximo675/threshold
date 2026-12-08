@@ -51,6 +51,22 @@ describe('Tela da Lantern', () => {
     expect(await screen.findByRole('button', { name: /Qual é o meu próximo passo/ })).toBeEnabled();
   });
 
+  it('Nova conversa apaga as mensagens e devolve o foco ao campo (heurística 3)', async () => {
+    const usuario = userEvent.setup();
+    simularApi((url) => (url.endsWith('/status') ? { status: 200, corpo: { online: true } } : { status: 200, corpo: RESPOSTA_ARCHIVIST }));
+    abrir();
+    expect(screen.queryByRole('button', { name: 'Nova conversa' })).not.toBeInTheDocument();
+    await usuario.click(await screen.findByRole('button', { name: /Revise esta referência/ }));
+    const conversa = screen.getByRole('list', { name: 'Conversa com a Lantern' });
+    expect(await within(conversa).findByText(/via Archivist/)).toBeInTheDocument();
+
+    await usuario.click(screen.getByRole('button', { name: 'Nova conversa' }));
+    expect(within(conversa).queryByText(/via Archivist/)).not.toBeInTheDocument();
+    expect(within(conversa).getAllByRole('listitem')).toHaveLength(1); // só as boas-vindas
+    expect(screen.getByLabelText('Sua mensagem')).toHaveFocus();
+    expect(screen.queryByRole('button', { name: 'Nova conversa' })).not.toBeInTheDocument();
+  });
+
   it('avisa quando a IA não está configurada e bloqueia o envio', async () => {
     simularApi(() => ({ status: 200, corpo: { online: false } }));
     abrir();
