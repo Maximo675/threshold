@@ -73,8 +73,8 @@ export function Briefing() {
                   {numero}
                 </span>
                 <div>
-                  <h3 style={{ fontSize: 18 }}>{t(titulo)}</h3>
-                  <p className="muted" style={{ margin: 0, fontSize: 15 }}>
+                  <h3 style={{ fontSize: '1.125rem' }}>{t(titulo)}</h3>
+                  <p className="muted" style={{ margin: 0, fontSize: '0.9375rem' }}>
                     {t(texto)}
                   </p>
                 </div>
@@ -107,14 +107,14 @@ export function Briefing() {
         {/* flexDirection 'row' explícito: .card é coluna, e em coluna o flex-basis viraria altura */}
         <section className="card card--tracejado linha" style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 32 }} aria-labelledby="titulo-privacidade">
           <div style={{ flex: '999 1 420px' }}>
-            <h2 id="titulo-privacidade" style={{ fontSize: 22 }}>
+            <h2 id="titulo-privacidade" style={{ fontSize: '1.375rem' }}>
               <Desclassificar atraso={900}>{t('Seus dados ficam tarjados.')}</Desclassificar>
             </h2>
             <p className="muted" style={{ marginBottom: 0 }}>
               {t('Coletamos só o necessário: nome, e-mail institucional, curso e período. Nada de CPF. Seu nome nunca é enviado para a IA, e você pode exportar ou apagar seus dados quando quiser.')}
             </p>
           </div>
-          <div className="stack" style={{ flex: '1 1 280px', fontFamily: 'var(--font-mono)', fontSize: 14 }}>
+          <div className="stack" style={{ flex: '1 1 280px', fontFamily: 'var(--font-mono)', fontSize: '0.875rem' }}>
             <span>
               <span className="muted">{t('NOME')} </span>
               <Tarja largura={150} rotulo="nome protegido" />

@@ -222,7 +222,7 @@ export function Lantern() {
                 aria-describedby="dica-mensagem"
               />
               <div className="linha" style={{ justifyContent: 'space-between' }}>
-                <span id="dica-mensagem" className="muted" style={{ fontSize: 13 }}>
+                <span id="dica-mensagem" className="muted" style={{ fontSize: '0.8125rem' }}>
                   {t('Enter envia · Shift+Enter quebra a linha')} · {texto.length}/{LIMITE}
                 </span>
                 {/* Heurística 3 (controle e liberdade): recomeçar a conversa a qualquer momento */}
@@ -250,10 +250,10 @@ export function Lantern() {
 
           <aside className="col-lg-4 coluna-lateral" aria-label={t('Proteção de dados')}>
             <section className="card" aria-labelledby="titulo-protecao">
-              <h2 id="titulo-protecao" style={{ fontSize: 18 }}>
+              <h2 id="titulo-protecao" style={{ fontSize: '1.125rem' }}>
                 {t('Proteção ativa')}
               </h2>
-              <p className="muted" style={{ margin: 0, fontSize: 14 }}>
+              <p className="muted" style={{ margin: 0, fontSize: '0.875rem' }}>
                 {t('Antes de sair do servidor, nomes e e-mails viram códigos, e CPF e telefone são removidos. Veja o que a IA recebeu da sua última mensagem:')}
               </p>
               {protecao ? (
@@ -261,14 +261,14 @@ export function Lantern() {
                   <pre className="enviado-ia" aria-label={t('Texto enviado à IA')}>
                     {protecao.enviadoAIA}
                   </pre>
-                  <p className="muted" style={{ margin: 0, fontSize: 13 }}>
+                  <p className="muted" style={{ margin: 0, fontSize: '0.8125rem' }}>
                     {protecao.substituicoes === 0
                       ? t('Nenhum dado pessoal encontrado nesta conversa.')
                       : t('{n} trecho(s) protegido(s) nesta conversa.', { n: protecao.substituicoes })}
                   </p>
                 </>
               ) : (
-                <p className="muted linha" style={{ margin: 0, fontSize: 14, gap: 10 }}>
+                <p className="muted linha" style={{ margin: 0, fontSize: '0.875rem', gap: 10 }}>
                   <Tarja largura={90} rotulo="" />
                   <span>{t('Aparece depois da primeira mensagem. Teste escrevendo "Sou a Ana Souza".')}</span>
                 </p>

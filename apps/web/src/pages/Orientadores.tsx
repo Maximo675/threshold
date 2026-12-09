@@ -104,7 +104,7 @@ export function Orientadores() {
                     </li>
                   ))}
                 </ul>
-                <p className="soft" style={{ fontSize: 14 }}>
+                <p className="soft" style={{ fontSize: '0.875rem' }}>
                   {t('Em destaque: a área que combina com o tema do seu dossiê.')}
                 </p>
               </section>
@@ -153,7 +153,7 @@ export function Orientadores() {
                   {t('Bom saber antes')}
                 </h2>
                 <p>{orientador.bomSaber}</p>
-                <p className="muted" style={{ fontSize: 14 }}>
+                <p className="muted" style={{ fontSize: '0.875rem' }}>
                   {t('Resumo anônimo e moderado, exibido só depois de 5 avaliações. Nenhuma avaliação individual aparece.')}
                 </p>
               </section>
@@ -230,7 +230,7 @@ export function Orientadores() {
                   </Link>
                 ))}
               </div>
-              <p className="muted" style={{ margin: 0, fontSize: 14 }}>
+              <p className="muted" style={{ margin: 0, fontSize: '0.875rem' }}>
                 {t('Não existe ranking de professores. As fichas aparecem pela afinidade com o seu tema.')}
               </p>
             </section>

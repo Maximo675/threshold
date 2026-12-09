@@ -140,7 +140,7 @@ export function Dossie() {
               <h1 id="titulo-dossie" className="display display--l">
                 <Desclassificar atraso={150}>{dados.tema}</Desclassificar>
               </h1>
-              <p className="muted linha" style={{ margin: 0, gap: 24, fontSize: 15 }}>
+              <p className="muted linha" style={{ margin: 0, gap: 24, fontSize: '0.9375rem' }}>
                 <span>
                   <strong className="soft">{t('{feitas} de {total}', { feitas: concluidas, total: etapas.length })}</strong>{' '}
                   {t('etapas concluídas')}
@@ -195,7 +195,7 @@ export function Dossie() {
                           <Botao disabled={ocupado || !completa} onClick={() => void agir(enviarParaRevisao)}>
                             {t('Enviar etapa ao orientador')}
                           </Botao>
-                          {!completa && <span className="muted" style={{ fontSize: 14 }}>{t('Conclua o checklist para enviar.')}</span>}
+                          {!completa && <span className="muted" style={{ fontSize: '0.875rem' }}>{t('Conclua o checklist para enviar.')}</span>}
                         </>
                       )}
                     </Etapa>
@@ -210,10 +210,10 @@ export function Dossie() {
           <aside className="col-lg-4 coluna-lateral" aria-label={t('Próximos passos')}>
             <section className="card card--lantern lantern-brilho" aria-labelledby="titulo-proximo">
               <p className="label label--lantern">{t('Lantern · próximo passo')}</p>
-              <h2 id="titulo-proximo" style={{ fontSize: 22 }}>
+              <h2 id="titulo-proximo" style={{ fontSize: '1.375rem' }}>
                 {passo.titulo}
               </h2>
-              <p className="soft" style={{ margin: 0, fontSize: 15 }}>
+              <p className="soft" style={{ margin: 0, fontSize: '0.9375rem' }}>
                 {passo.texto}
               </p>
               {passo.acao && (
@@ -225,7 +225,7 @@ export function Dossie() {
 
             <section className="card" aria-labelledby="titulo-prazos">
               <p className="label label--lantern">{t('Hotline · linha direta')}</p>
-              <h2 id="titulo-prazos" style={{ fontSize: 18 }}>
+              <h2 id="titulo-prazos" style={{ fontSize: '1.125rem' }}>
                 {t('Prazos')}
               </h2>
               <ul className="prazos">
@@ -249,7 +249,7 @@ export function Dossie() {
                   );
                 })}
               </ul>
-              <p className="muted" style={{ margin: 0, fontSize: 14 }}>
+              <p className="muted" style={{ margin: 0, fontSize: '0.875rem' }}>
                 {t('A Hotline liga para você quando um prazo está a 14 dias ou menos.')}
               </p>
               <Botao variante="secundario" largo onClick={ligarHotline}>
@@ -258,11 +258,11 @@ export function Dossie() {
             </section>
 
             <section className="card" aria-labelledby="titulo-devolutivas">
-              <h2 id="titulo-devolutivas" style={{ fontSize: 18 }}>
+              <h2 id="titulo-devolutivas" style={{ fontSize: '1.125rem' }}>
                 {t('Do seu orientador')}
               </h2>
               {dados.devolutivas.length === 0 ? (
-                <p className="muted" style={{ margin: 0, fontSize: 15 }}>
+                <p className="muted" style={{ margin: 0, fontSize: '0.9375rem' }}>
                   {t('As devolutivas e os avisos do orientador aparecem aqui.')}
                 </p>
               ) : (

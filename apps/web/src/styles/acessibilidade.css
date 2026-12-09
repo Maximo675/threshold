@@ -1,0 +1,133 @@
+/*
+ * Barra de acessibilidade (components/BarraAcessibilidade.tsx) e modo de alto contraste.
+ * Carregado por último em main.tsx, para o alto contraste valer por cima do tema e da atmosfera.
+ */
+
+/* ---------- Barra ---------- */
+.barra-acessibilidade {
+  position: relative;
+  z-index: 1030; /* acima do cabeçalho preso no celular */
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+  padding: 4px 24px;
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+  font-size: 0.875rem;
+}
+.barra-acessibilidade__pular {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  padding: 0 4px;
+  color: var(--color-lantern);
+  text-underline-offset: 3px;
+}
+.barra-acessibilidade__controles,
+.barra-acessibilidade__texto {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+.barra-acessibilidade__controles { gap: 4px 12px; }
+.barra-acessibilidade fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+.barra-acessibilidade__botao {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--touch-target);
+  min-width: var(--touch-target);
+  justify-content: center;
+  padding: 0 10px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text);
+  font: 600 0.875rem var(--font-sans);
+  cursor: pointer;
+}
+.barra-acessibilidade__botao:hover:not([aria-disabled='true']) { border-color: var(--color-lantern); }
+.barra-acessibilidade__botao[aria-pressed='true'] {
+  background: var(--color-lantern);
+  border-color: var(--color-lantern);
+  color: var(--color-on-lantern);
+}
+.barra-acessibilidade__botao[aria-disabled='true'] { opacity: 0.55; cursor: not-allowed; }
+.barra-acessibilidade__escala {
+  min-width: 3.5em;
+  text-align: center;
+  font: 500 0.8125rem var(--font-mono);
+  color: var(--color-text-soft);
+}
+.barra-acessibilidade__icone { font-size: 1rem; line-height: 1; }
+
+/* O <main> que recebe o foco do "Pular para o conteúdo" não fica escondido atrás do cabeçalho preso */
+main { scroll-margin-top: 112px; }
+
+@media (max-width: 575.98px) {
+  .barra-acessibilidade { padding: 4px 16px; }
+}
+
+/* ---------- Alto contraste ---------- */
+/*
+ * Branco sobre preto (21:1), destaques em amarelo (#ffe14d, 16:1 sobre o preto) e alerta em rosa claro (#ff9a9a, 9:1).
+ * Todos passam do nível AAA da WCAG (7:1 para texto normal). Também tira as texturas e a luz da atmosfera,
+ * sublinha os links e engrossa bordas e foco, para nada depender só de uma cor sutil.
+ */
+:root[data-contraste='alto'] {
+  --color-bg: #000;
+  --color-surface: #000;
+  --color-surface-raised: #000;
+  --color-border: #fff;
+  --color-border-strong: #fff;
+  --color-locked: #000;
+  --color-text: #fff;
+  --color-text-soft: #fff;
+  --color-text-muted: #fff;
+  --color-lantern: #ffe14d;
+  --color-on-lantern: #000;
+  --color-alert: #ff9a9a;
+  --bs-body-bg: #000;
+  --bs-body-bg-rgb: 0, 0, 0;
+  --bs-body-color: #fff;
+  --bs-body-color-rgb: 255, 255, 255;
+  --bs-emphasis-color: #fff;
+  --bs-secondary-color: #fff;
+  --bs-border-color: #fff;
+  --bs-border-color-translucent: #fff;
+  --bs-link-color: #ffe14d;
+  --bs-link-color-rgb: 255, 225, 77;
+  --bs-link-hover-color: #fff;
+  --bs-link-hover-color-rgb: 255, 255, 255;
+  --bs-primary: #ffe14d;
+  --bs-primary-rgb: 255, 225, 77;
+  --bs-danger: #ff9a9a;
+  --bs-danger-rgb: 255, 154, 154;
+  --bs-focus-ring-color: #ffe14d;
+}
+[data-contraste='alto'] body,
+[data-contraste='alto'] :is(.card, .etapa, .agente, .recorte, .numero, .orientando, .revisada, .verificacao, .outra-ficha, .mensagem, .quadro) {
+  background-color: #000;
+  background-image: none !important;
+}
+[data-contraste='alto'] :is(.ambiente, .ambiente__luz, .ambiente__grao),
+[data-contraste='alto'] .page[data-setor]::before,
+[data-contraste='alto'] :is(.card, .etapa, .agente, .recorte, .numero, .orientando, .revisada, .verificacao, .outra-ficha)::after {
+  display: none !important;
+}
+[data-contraste='alto'] .cabecalho { background: #000; backdrop-filter: none; }
+[data-contraste='alto'] .cabecalho__nav { mask-image: none; }
+[data-contraste='alto'] a,
+[data-contraste='alto'] .usuario__acao { text-decoration: underline; text-underline-offset: 3px; }
+[data-contraste='alto'] .navbar-nav .nav-link.cabecalho__link { text-decoration: none; }
+[data-contraste='alto'] .navbar-nav .nav-link.cabecalho__link[aria-current='page'] { color: #ffe14d; border-bottom-width: 4px; }
+[data-contraste='alto'] :focus-visible { outline: 4px solid #ffe14d; outline-offset: 3px; box-shadow: 0 0 0 7px #000; }
+[data-contraste='alto'] .ficha-quadro { background: #fff; color: #000; box-shadow: none; }
+[data-contraste='alto'] .ficha-quadro :is(.accent, .muted) { color: #000; }
+[data-contraste='alto'] .ficha-quadro textarea { background: #fff; color: #000; border: 2px solid #000; }
+[data-contraste='alto'] .ficha-quadro textarea::placeholder { color: #333; }
+[data-contraste='alto'] .ficha-quadro textarea:focus-visible { outline-color: #000; box-shadow: none; }
+[data-contraste='alto'] .usuario__avatar { background: #000; color: #fff; border: 2px solid #fff; }

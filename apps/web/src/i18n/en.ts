@@ -18,6 +18,23 @@ export const EN: Record<string, string> = {
   'Sem conexão com o servidor. Confira se a plataforma está rodando.': 'No connection to the server. Check that the platform is running.',
   'Algo deu errado. Tente de novo.': 'Something went wrong. Try again.',
 
+  // ---------- Barra de acessibilidade ----------
+  'Pular para o conteúdo': 'Skip to content',
+  Acessibilidade: 'Accessibility',
+  'Tamanho do texto': 'Text size',
+  'diminuir o texto': 'decrease text size',
+  'aumentar o texto': 'increase text size',
+  'Texto em {escala}%': 'Text at {escala}%',
+  'Alto contraste': 'High contrast',
+  Libras: 'Libras (sign language)',
+  'Abrindo…': 'Opening…',
+  'Abrindo o VLibras…': 'Opening VLibras…',
+  'Abre o VLibras, tradutor para a Língua Brasileira de Sinais do governo federal.':
+    "Opens VLibras, the Brazilian federal government's translator into Brazilian Sign Language.",
+  'VLibras aberto. Selecione um texto para ver a tradução em Libras.': 'VLibras is open. Select some text to see it translated into Libras.',
+  'Não foi possível abrir o VLibras agora. Confira a internet e tente de novo.':
+    'VLibras could not be opened right now. Check your connection and try again.',
+
   // ---------- Abertura ----------
   'PROTOCOLO TH-0001': 'PROTOCOL TH-0001',
   'VERIFICANDO CREDENCIAIS ............ OK': 'CHECKING CREDENTIALS ............... OK',

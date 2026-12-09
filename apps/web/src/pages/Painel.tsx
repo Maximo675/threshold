@@ -152,7 +152,7 @@ export function Painel() {
                   <article key={p.id} className="card card--lantern" aria-label={t('Pedido de {nome}', { nome: p.aluna.nome })}>
                     <div className="ficha__topo">
                       <div className="stack" style={{ gap: 4 }}>
-                        <h3 style={{ fontSize: 20 }}>{p.aluna.nome}</h3>
+                        <h3 style={{ fontSize: '1.25rem' }}>{p.aluna.nome}</h3>
                         <p className="muted" style={{ margin: 0 }}>
                           {t(p.aluna.detalhe)} · {t('pediu em {quando}', { quando: dataHora(p.quando) })}
                         </p>
@@ -163,7 +163,7 @@ export function Painel() {
                       <span className="muted">{t('Tema:')} </span>
                       {p.tema}
                     </p>
-                    <p className="soft" style={{ margin: 0, fontSize: 15 }}>
+                    <p className="soft" style={{ margin: 0, fontSize: '0.9375rem' }}>
                       {t('Em comum com as suas áreas:')} <strong>{p.areaEmComum}</strong>.
                     </p>
                     <div className="linha">
@@ -195,7 +195,7 @@ export function Painel() {
                           {t('Etapa {numero}: {titulo}', { numero: o.etapa, titulo: o.tituloEtapa })}
                           {o.checklist && ` · ${t('checklist {feitos} de {total}', { feitos: o.checklist.feitos, total: o.checklist.total })}`}
                         </span>
-                        <span className="muted" style={{ fontSize: 14 }}>
+                        <span className="muted" style={{ fontSize: '0.875rem' }}>
                           {o.detalhe}
                         </span>
                       </div>
@@ -221,7 +221,7 @@ export function Painel() {
                   );
                 })}
               </ul>
-              <p className="muted" style={{ margin: 0, fontSize: 14 }}>
+              <p className="muted" style={{ margin: 0, fontSize: '0.875rem' }}>
                 {t('Sem ranking e sem nota de aluno: o painel mostra só etapa, prazo e o que depende de você.')}
               </p>
             </section>
@@ -231,7 +231,7 @@ export function Painel() {
             {ana ? (
               <section className="card" aria-labelledby="titulo-devolutiva">
                 <p className="label label--lantern">{t('Devolutiva')} · {ana.nome}</p>
-                <h2 id="titulo-devolutiva" style={{ fontSize: 18 }}>
+                <h2 id="titulo-devolutiva" style={{ fontSize: '1.125rem' }}>
                   {ana.situacao === 'aguardando-revisao' ? t('Revisar a etapa {numero}: {titulo}', { numero: ana.etapa, titulo: ana.tituloEtapa }) : t('Escrever para a aluna')}
                 </h2>
                 <form className="formulario-conversa" onSubmit={aoEnviarDevolutiva}>
@@ -248,7 +248,7 @@ export function Painel() {
                     placeholder={t('O que está bom e o que ajustar')}
                     aria-describedby="dica-devolutiva"
                   />
-                  <span id="dica-devolutiva" className="muted" style={{ fontSize: 13 }}>
+                  <span id="dica-devolutiva" className="muted" style={{ fontSize: '0.8125rem' }}>
                     {t('Aparece na hora no dossiê da aluna')} · {texto.length}/{LIMITE}
                   </span>
                   {ana.situacao === 'aguardando-revisao' ? (
@@ -268,7 +268,7 @@ export function Painel() {
                     </div>
                   )}
                   {ana.situacao === 'aguardando-revisao' && (
-                    <span className="muted" style={{ fontSize: 13 }}>
+                    <span className="muted" style={{ fontSize: '0.8125rem' }}>
                       {t('Para devolver, escreva o que precisa ser ajustado. Para aprovar, o texto é opcional.')}
                     </span>
                   )}
@@ -291,7 +291,7 @@ export function Painel() {
               </section>
             ) : (
               <section className="card card--tracejado" aria-labelledby="titulo-como-testar">
-                <h2 id="titulo-como-testar" style={{ fontSize: 18 }}>
+                <h2 id="titulo-como-testar" style={{ fontSize: '1.125rem' }}>
                   {t('Como ver o painel em ação')}
                 </h2>
                 <ol className="passos">

@@ -128,7 +128,7 @@ export function Referencias() {
                 placeholder={t('Uma referência por linha (ou separadas por uma linha em branco)')}
                 aria-describedby="dica-lista"
               />
-              <span id="dica-lista" className={demais ? 'accent' : 'muted'} style={{ fontSize: 13 }}>
+              <span id="dica-lista" className={demais ? 'accent' : 'muted'} style={{ fontSize: '0.8125rem' }}>
                 {referencias.length === 0
                   ? t('Até {maximo} referências por vez.', { maximo: MAXIMO })
                   : demais
@@ -247,7 +247,7 @@ export function Referencias() {
                     {t('Copiar a lista corrigida, em ordem alfabética')}
                   </Botao>
                 </div>
-                <p className="muted" style={{ margin: 0, fontSize: 14 }}>
+                <p className="muted" style={{ margin: 0, fontSize: '0.875rem' }}>
                   {revisao.protecao.substituicoes > 0 && `${t('{n} trecho(s) com dado pessoal foram tarjados antes de ir para a IA.', { n: revisao.protecao.substituicoes })} `}
                   {t('Revisão feita por IA com base em um resumo da NBR 6023:2018: confira com o seu orientador.')}
                 </p>
@@ -259,7 +259,7 @@ export function Referencias() {
           <aside className="col-lg-4 coluna-lateral" aria-label={t('Montar referência')}>
             <section className="card" aria-labelledby="titulo-busca">
               <p className="label label--lantern">{t('Sem IA · bases públicas')}</p>
-              <h2 id="titulo-busca" style={{ fontSize: 18 }}>
+              <h2 id="titulo-busca" style={{ fontSize: '1.125rem' }}>
                 {t('Montar pelo DOI ou ISBN')}
               </h2>
               <form className="formulario-conversa" onSubmit={aoBuscar}>
@@ -290,7 +290,7 @@ export function Referencias() {
                   spellCheck={false}
                   aria-describedby="dica-codigo"
                 />
-                <span id="dica-codigo" className="muted" style={{ fontSize: 13 }}>
+                <span id="dica-codigo" className="muted" style={{ fontSize: '0.8125rem' }}>
                   {tipoBusca === 'doi'
                     ? t('Fica na primeira página do artigo ou no endereço doi.org. Fonte: Crossref.')
                     : t('Fica perto do código de barras do livro. Fonte: BrasilAPI.')}

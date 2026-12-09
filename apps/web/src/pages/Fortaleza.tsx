@@ -151,7 +151,7 @@ export function Fortaleza() {
                   placeholder={t('Escreva um texto com nome, e-mail, CPF ou telefone')}
                   aria-describedby="dica-tarja"
                 />
-                <span id="dica-tarja" className="muted" style={{ fontSize: 13 }}>
+                <span id="dica-tarja" className="muted" style={{ fontSize: '0.8125rem' }}>
                   {t('Nada do que você escrever aqui vai para a IA nem fica guardado. A tarja reconhece quem está cadastrado (nesta demonstração: Ana Souza e os três professores), além de qualquer e-mail, CPF e telefone.')}
                 </span>
                 <div className="linha">
@@ -210,10 +210,10 @@ export function Fortaleza() {
 
           <aside className="col-lg-4 coluna-lateral" aria-label={t('Sessão e configuração')}>
             <section className="card" aria-labelledby="titulo-sessao">
-              <h2 id="titulo-sessao" style={{ fontSize: 18 }}>
+              <h2 id="titulo-sessao" style={{ fontSize: '1.125rem' }}>
                 {t('Nesta sessão')}
               </h2>
-              <p className="muted" style={{ margin: 0, fontSize: 14 }}>
+              <p className="muted" style={{ margin: 0, fontSize: '0.875rem' }}>
                 {t('Desde que o servidor subiu, às {hora}. Só números: nenhum texto fica guardado.', { hora: hora(c.desde) })}
               </p>
               <dl className="numeros numeros--compactos">
@@ -245,7 +245,7 @@ export function Fortaleza() {
             </section>
 
             <section className="card" aria-labelledby="titulo-config">
-              <h2 id="titulo-config" style={{ fontSize: 18 }}>
+              <h2 id="titulo-config" style={{ fontSize: '1.125rem' }}>
                 {t('Como o servidor está configurado')}
               </h2>
               <dl className="config">
@@ -263,10 +263,10 @@ export function Fortaleza() {
             </section>
 
             <section className="card card--tracejado" aria-labelledby="titulo-pendencias">
-              <h2 id="titulo-pendencias" style={{ fontSize: 18 }}>
+              <h2 id="titulo-pendencias" style={{ fontSize: '1.125rem' }}>
                 {t('O que falta antes de usar dados reais')}
               </h2>
-              <p className="muted" style={{ margin: 0, fontSize: 14 }}>
+              <p className="muted" style={{ margin: 0, fontSize: '0.875rem' }}>
                 {t('Este é um protótipo com dados fictícios. Uma fortaleza honesta mostra também o que ainda não construiu.')}
               </p>
               <ul className="avisos">

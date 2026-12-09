@@ -32,6 +32,15 @@ describe('API — saúde e cabeçalhos', () => {
     expect(csp).not.toContain('upgrade-insecure-requests');
   });
 
+  it('CSP libera só o VLibras como script de terceiros (tradução em Libras, carregada sob demanda)', async () => {
+    const csp = (await request(novaApp()).get('/api/saude')).headers['content-security-policy'] as string;
+    const scriptSrc = csp.split(';').find((d) => d.trim().startsWith('script-src'))!;
+    expect(scriptSrc).toContain('https://vlibras.gov.br');
+    expect(scriptSrc).not.toContain("'unsafe-eval'");
+    expect(scriptSrc).not.toContain("'unsafe-inline'");
+    expect(scriptSrc.replace(/https:\/\/(\*\.)?vlibras\.gov\.br/g, '')).not.toMatch(/https?:/);
+  });
+
   it('não libera CORS para outras origens', async () => {
     const res = await request(novaApp()).get('/api/saude').set('Origin', 'https://site-malicioso.exemplo');
     expect(res.headers['access-control-allow-origin']).toBeUndefined();

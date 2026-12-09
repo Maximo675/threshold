@@ -26,6 +26,7 @@
 | Telas e design system | No Figma: [Threshold — Protótipo de telas](https://www.figma.com/design/RnBE9rMJzfdctWnUTZ7tBd) |
 | Front-end (`apps/web`) | **7 salas funcionais** além do Briefing: Dossiê, Sala de Recorte, Referências, Lantern, Orientadores, Fortaleza e Painel do orientador. Todas conversam com a API, com textura, luz que segue o cursor e animações de "arquivo". Componentes sobre o **Bootstrap 5.3** (desde a v0.9) |
 | API (`apps/api`) | Base segura (cabeçalhos, limites, erros sem vazamento), pseudonimização, **Lantern com IA real** (Claude, OpenAI ou Ollama, testada pela equipe com Claude Haiku em 19/10/2026), API REST do dossiê e do painel, consulta a **bases públicas** (Crossref e BrasilAPI) e **relatório da fortaleza** |
+| Acessibilidade | Barra no topo de todas as telas (padrão eMAG): **Pular para o conteúdo**, **A- / A+** (texto de 100% a 200%), **alto contraste** e **Libras** pelo VLibras do governo federal, baixado só quando a pessoa clica. Checagem automática com axe-core (WCAG A e AA) no Cypress |
 | Dados | Demonstração com pessoas inventadas, guardada na memória do servidor (reinicia junto com ele). Sem login e sem banco nesta versão |
 | Base ABNT da Lantern (`data/abnt`, `docs/abnt`) | 23 regras da NBR 6023:2018 com exemplos próprios e 33 casos de teste |
 | Análise da validação (`analise/`) | Script pronto para as respostas dos questionários, nos formatos do kit e do formulário publicado; descarta colunas que identificam pessoas |
@@ -116,7 +117,7 @@ Na imagem Docker, a API também serve o site (variável `WEB_DIST`), então tudo
 
 | Comando | O que faz |
 | --- | --- |
-| `npm test` | 205 testes: web (componentes, menu, modais e as 7 salas com API simulada) e API (segurança, pseudonimização, agentes com IA simulada, dossiê, painel, referências e fortaleza) |
+| `npm test` | 226 testes: web (componentes, menu, modais e as 7 salas com API simulada) e API (segurança, pseudonimização, agentes com IA simulada, dossiê, painel, referências e fortaleza) |
 | `npm run lint` | oxlint, com as regras de acessibilidade `jsx-a11y` no front |
 | `npm run typecheck` | TypeScript estrito nos dois apps |
 | `npm run e2e` | Cypress no build de produção com a API de verdade: fluxo aluna → orientador → aluna, Referências, Fortaleza, conversa com a Lantern (IA simulada) e checagem WCAG 2.2 AA com axe |

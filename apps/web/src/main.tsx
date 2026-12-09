@@ -21,6 +21,10 @@ import './styles/components.css';
 import './styles/salas.css';
 import './styles/animacoes.css';
 import './styles/atmosfera.css';
+// Barra de acessibilidade e alto contraste: por último, para valer por cima de tudo
+import './styles/acessibilidade.css';
+// Aplica o tamanho do texto e o alto contraste guardados antes do primeiro desenho da tela
+import './acessibilidade/preferencias';
 import App from './App.tsx';
 
 createRoot(document.getElementById('root')!).render(

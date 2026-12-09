@@ -185,7 +185,7 @@ export function Recorte() {
             ))}
           </div>
 
-          <p id="regra-fichas" className="muted" style={{ margin: 0, fontSize: 14 }}>
+          <p id="regra-fichas" className="muted" style={{ margin: 0, fontSize: '0.875rem' }}>
             {t('* Interesse e Problema são obrigatórias. Não escreva nomes de pessoas: se escrever, eles viram códigos antes de sair do servidor.')}
           </p>
 
@@ -298,7 +298,7 @@ export function Recorte() {
               <pre className="enviado-ia" aria-label={t('Fichas enviadas à IA')}>
                 {resultado.protecao.enviadoAIA}
               </pre>
-              <p className="muted" style={{ margin: 0, fontSize: 13 }}>
+              <p className="muted" style={{ margin: 0, fontSize: '0.8125rem' }}>
                 {resultado.protecao.substituicoes === 0
                   ? t('Nenhum dado pessoal encontrado nas fichas.')
                   : t('{n} trecho(s) protegido(s) antes de sair do servidor.', { n: resultado.protecao.substituicoes })}

@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Route, Routes, useLocation } from 'react-router';
 import { AberturaArquivo } from './components/AberturaArquivo';
 import { Ambiente } from './components/Ambiente';
+import { BarraAcessibilidade } from './components/BarraAcessibilidade';
 import { ChamadaHotline } from './components/ChamadaHotline';
 import { Briefing } from './pages/Briefing';
 import { Dossie } from './pages/Dossie';
@@ -41,6 +42,8 @@ export default function App() {
   return (
     <>
       <TituloDaPagina />
+      {/* Primeira coisa da página: o primeiro Tab já cai no "Pular para o conteúdo" */}
+      <BarraAcessibilidade />
       <Ambiente />
       <AberturaArquivo />
       <ChamadaHotline />

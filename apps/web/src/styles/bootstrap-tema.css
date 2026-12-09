@@ -144,7 +144,7 @@ hr { opacity: 1; }
   box-shadow: 0 0 0 0.25rem rgba(242, 181, 68, 0.25);
 }
 .form-label {
-  font: 500 13px var(--font-mono);
+  font: 500 0.8125rem var(--font-mono);
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--color-text-muted);
@@ -196,7 +196,7 @@ hr { opacity: 1; }
 }
 .modal-backdrop { --bs-backdrop-opacity: 0.72; }
 .modal-title {
-  font: 700 22px/1.15 var(--font-condensed);
+  font: 700 1.375rem/1.15 var(--font-condensed);
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
