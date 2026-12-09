@@ -38,7 +38,15 @@ describe('API — saúde e cabeçalhos', () => {
     expect(scriptSrc).toContain('https://vlibras.gov.br');
     expect(scriptSrc).not.toContain("'unsafe-eval'");
     expect(scriptSrc).not.toContain("'unsafe-inline'");
-    expect(scriptSrc.replace(/https:\/\/(\*\.)?vlibras\.gov\.br/g, '')).not.toMatch(/https?:/);
+    const frameSrc = csp.split(';').find((d) => d.trim().startsWith('frame-src'));
+    expect(frameSrc, 'o avatar do VLibras roda num iframe de vlibras.gov.br').toContain('https://vlibras.gov.br');
+    // o vlibras.gov.br redireciona os arquivos para o jsDelivr, mas só a pasta do repositório oficial é liberada
+    expect(scriptSrc).toContain('https://cdn.jsdelivr.net/gh/spbgovbr-vlibras/');
+    expect(scriptSrc).not.toMatch(/https:\/\/cdn\.jsdelivr\.net(\s|$|\/\s)/);
+    expect(frameSrc).toContain('https://cdn.jsdelivr.net/gh/spbgovbr-vlibras/');
+    expect(
+      scriptSrc.replace(/https:\/\/(\*\.)?vlibras\.gov\.br/g, '').replace('https://cdn.jsdelivr.net/gh/spbgovbr-vlibras/', ''),
+    ).not.toMatch(/https?:/);
   });
 
   it('não libera CORS para outras origens', async () => {

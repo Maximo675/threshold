@@ -29,8 +29,13 @@ export interface DependenciasApp {
   buscar?: typeof fetch;
 }
 
-/** Domínios do VLibras liberados na CSP (ver o helmet abaixo). */
-const VLIBRAS = ['https://vlibras.gov.br', 'https://*.vlibras.gov.br'];
+/**
+ * Endereços do VLibras liberados na CSP (ver o helmet abaixo). O vlibras.gov.br redireciona (302) os arquivos do
+ * widget (scripts, imagens, fontes e o iframe do avatar) para o jsDelivr, na pasta do repositório oficial do
+ * VLibras no GitHub. Por isso o jsDelivr entra só com o caminho /gh/spbgovbr-vlibras/, e não o CDN inteiro.
+ * (Documentação do VLibras: https://vlibras.gov.br/doc/widget/installation/content-security-policy.html)
+ */
+const VLIBRAS = ['https://vlibras.gov.br', 'https://*.vlibras.gov.br', 'https://cdn.jsdelivr.net/gh/spbgovbr-vlibras/'];
 
 /**
  * Monta a aplicação Express com as camadas de segurança do documento de visão.
@@ -51,11 +56,13 @@ export function criarApp(config: Config, logger: Logger, dependencias: Dependenc
         // Sem upgrade-insecure-requests: em http://localhost (Docker local) ele faria o navegador pedir
         // CSS/JS por https e a página quebraria. Em produção o HTTPS é garantido pelo HSTS e pelo proxy.
         // VLibras (tradução para Libras, do governo federal): só é baixado quando a pessoa clica em "Libras".
-        // Ele precisa do próprio script, do avatar 3D (Unity WebGL: WebAssembly, blob e worker) e dos
+        // Ele precisa do próprio script, do iframe do avatar 3D (Unity WebGL: WebAssembly, blob e worker) e dos
         // servidores de tradução e dicionário em *.vlibras.gov.br. Nenhum outro domínio de terceiros é liberado.
         directives: {
           upgradeInsecureRequests: null,
           scriptSrc: ["'self'", ...VLIBRAS, 'blob:', "'wasm-unsafe-eval'"],
+          // o avatar 3D roda num iframe vindo de https://vlibras.gov.br/app/unity/index.html
+          frameSrc: ["'self'", ...VLIBRAS],
           workerSrc: ["'self'", 'blob:'],
           connectSrc: ["'self'", ...VLIBRAS],
           imgSrc: ["'self'", 'data:', 'blob:', ...VLIBRAS],

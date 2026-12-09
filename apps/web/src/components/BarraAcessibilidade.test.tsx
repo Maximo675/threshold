@@ -122,6 +122,7 @@ describe('BarraAcessibilidade', () => {
       await new Promise((r) => setTimeout(r, 0));
     });
     expect(screen.getByRole('status')).toHaveTextContent('Não foi possível abrir o VLibras');
+    expect(screen.getByRole('status')).not.toHaveClass('visually-hidden'); // o erro também aparece na tela
     expect(document.querySelector('script[src*="vlibras"]')).toBeNull();
 
     await userEvent.click(screen.getByRole('button', { name: 'Libras' }));

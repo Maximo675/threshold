@@ -108,7 +108,8 @@ export function BarraAcessibilidade() {
         </span>
       </fieldset>
       {/* <output> tem o papel "status": o leitor de tela lê o aviso sem tirar o foco do botão */}
-      <output className="visually-hidden">{aviso}</output>
+      {/* Os avisos vão para o leitor de tela; o de erro do VLibras também aparece na tela, para ninguém ficar sem resposta */}
+      <output className={libras === 'erro' ? 'barra-acessibilidade__aviso' : 'visually-hidden'}>{aviso}</output>
     </div>
   );
 }
