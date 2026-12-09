@@ -17,6 +17,9 @@ describe('Barra de acessibilidade', () => {
 
   it('o primeiro Tab cai no "Pular para o conteúdo", que leva o foco ao conteúdo principal', () => {
     cy.visit('/dossie');
+    // espera o dossiê chegar da API: enquanto carrega, a tela mostra outro <main> ("Acessando o arquivo…"),
+    // que é trocado quando os dados chegam, e o foco que estava nele voltaria para o <body>
+    cy.get('#titulo-dossie').should('be.visible');
     cy.contains('a', 'Pular para o conteúdo').focus().should('have.focus').click();
     cy.focused().should('match', 'main');
   });
